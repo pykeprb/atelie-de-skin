@@ -75,7 +75,7 @@ label.chip input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 <div class="app">
   <header class="top">
     <h1 class="marca">Avatar falante</h1>
-    <a class="volta" href="../"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Ateliê</a>
+    <a class="volta" href="../"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Início</a>
   </header>
 
   <section class="palco" aria-label="Avatar">
@@ -342,7 +342,7 @@ renderer.setAnimationLoop(() => {
 
 // ── skin ────────────────────────────────────────────────────────────────────
 function skinDoAtelie() { try { return localStorage.getItem('atelie-skin-png'); } catch (e) { return null; } }
-$('skin-atelie').onclick = async () => { const s = skinDoAtelie(); if (!s) { $('msg').textContent = 'Ainda não tem skin salva no Ateliê deste aparelho. Monte uma lá e volte aqui.'; return; } await usarSkin(s, 'Usando a skin que você montou no Ateliê.'); };
+$('skin-atelie').onclick = async () => { const s = skinDoAtelie(); if (!s) { $('msg').textContent = 'Ainda não tem skin salva no Ateliê deste aparelho. Monte uma lá (Início › Oficina › Ateliê) e volte aqui.'; return; } await usarSkin(s, 'Usando a skin que você montou no Ateliê.'); };
 $('skin-up').onchange = async e => { const f = e.target.files[0]; if (!f) return;
   try { await usarSkin(URL.createObjectURL(f), 'Usando a skin ' + f.name + '.'); } catch (err) { $('msg').textContent = 'Esse arquivo não é uma skin: precisa ser um PNG de 64×64 pixels.'; } finally { e.target.value = ''; } };
 

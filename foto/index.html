@@ -66,7 +66,7 @@ label.btn input{position:absolute;width:1px;height:1px;opacity:0}
 <div class="app">
   <header class="top">
     <h1 class="marca">Foto vira skin</h1>
-    <a class="volta" href="../"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Ateliê</a>
+    <a class="volta" href="../"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Início</a>
   </header>
 
   <section class="mesa">
@@ -265,7 +265,7 @@ $('levar').onclick = () => {
     const S = { cabelo: estilo, oculos: 'grau', hat: 'nenhum', top: 'camiseta', bottom: 'jeans', shoes: 'tenis', acc: [],
       cor: { cabelo: C.cabelo, hat: null, top: C.roupa, bottom: '#3e5c8a', shoes: '#ececE8' } };
     localStorage.setItem('atelie-skin-v2', JSON.stringify({ S, tinta: [], recentes: g?.recentes || [], cor: g?.cor || [196, 32, 42], tomPele: C.pele, rosto: 'foto' }));
-    location.href = '../';
+    location.href = '../atelie/';
   } catch (e) { $('msg').textContent = 'Não consegui guardar o rosto neste navegador (o modo anônimo bloqueia). Abra fora do modo anônimo e tente de novo.'; }
 };
 
