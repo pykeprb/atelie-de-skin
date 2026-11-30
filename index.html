@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ateliê de Skin</title>
+<meta name="description" content="Monte e pinte skins de Minecraft: roupas, cabelos, óculos, chapéus e pintura pixel a pixel, com prévia 3D.">
+<meta name="theme-color" content="#1d5642">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ateliê">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+html,body{margin:0}
+
+/* Mesa de corte verde (palco e fundo) + bancada de papel kraft (peças) + fita métrica amarela (ações). Um só visual, nos dois temas. */
+:root{
+  --mat:#1d5642; --mat-deep:#163f31; --mat-line:rgba(244,214,120,.09); --mat-line-strong:rgba(244,214,120,.2);
+  --chalk:#f3ead6; --chalk-dim:#bcd0c3;
+  --kraft:#d6b689; --kraft-light:#e4cba2; --kraft-dark:#b8956a; --ink:#2b1d0e; --ink-soft:#5a4329;
+  --tape:#f4c430; --tape-ink:#2b1d0e; --cut:#2b1d0e;
+  --ui:"Archivo", "Arial Narrow", Arial, sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background-color:var(--mat);color:var(--chalk);font:15px/1.45 var(--ui);font-variation-settings:"wdth" 100;
+  background-image:linear-gradient(var(--mat-line-strong) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line-strong) 1px,transparent 1px),
+    linear-gradient(var(--mat-line) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line) 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,16px 16px,16px 16px}
+::selection{background:var(--tape);color:var(--tape-ink)}
+*{scrollbar-color:var(--kraft-dark) transparent}
+:focus-visible{outline:2px solid var(--tape);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.top{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding-block:14px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.marca{font-weight:800;font-size:22px;letter-spacing:-.01em;font-variation-settings:"wdth" 118;margin:0;white-space:nowrap}
+.marca small{font-weight:500;font-size:13px;color:var(--chalk-dim);font-variation-settings:"wdth" 80;margin-left:10px;letter-spacing:.04em}
+.modo{display:flex;border:1.5px solid var(--chalk);border-radius:8px;overflow:hidden}
+.modo button{border:0;background:none;padding:7px 18px;font-weight:700;font-variation-settings:"wdth" 90;letter-spacing:.03em;text-transform:uppercase;font-size:13px;color:var(--chalk)}
+.modo button[aria-pressed="true"]{background:var(--chalk);color:var(--mat-deep)}
+.top .baixar{margin-left:auto}
+.btn{border:0;border-radius:8px;padding:10px 16px;font-weight:700;font-variation-settings:"wdth" 92;letter-spacing:.02em;background:var(--tape);color:var(--tape-ink);
+  box-shadow:0 2px 6px rgba(0,0,0,.25);display:inline-flex;align-items:center;gap:8px}
+.btn:hover{filter:brightness(1.06)}
+.btn.sec{background:transparent;color:var(--chalk);box-shadow:none;border:1.5px solid rgba(243,234,214,.5)}
+
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,520px);gap:20px;align-items:start;padding-block:0 32px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.mesa{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:10px;min-width:0}
+.palco{position:relative;height:min(76vh,700px);border-radius:10px;border:1.5px dashed rgba(243,234,214,.28);overflow:hidden}
+.palco canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+body.pintando .palco canvas{cursor:crosshair}
+.palco .ctrl{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.tg{border:1.5px solid rgba(243,234,214,.45);background:rgba(22,63,49,.75);color:var(--chalk);border-radius:6px;padding:5px 11px;font-size:13px;font-weight:600}
+.tg[aria-pressed="true"]{background:var(--chalk);color:var(--mat-deep);border-color:var(--chalk)}
+.leitura{min-height:20px;font-size:13px;color:var(--chalk-dim);font-variant-numeric:tabular-nums;font-variation-settings:"wdth" 85;letter-spacing:.02em}
+.leitura b{color:var(--chalk);font-weight:700}
+
+.bancada{background:var(--kraft);color:var(--ink);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.35) inset;
+  padding:18px;display:flex;flex-direction:column;gap:20px;min-width:0;
+  background-image:radial-gradient(rgba(90,67,41,.10) 1px,transparent 1px);background-size:5px 5px}
+.grupo{display:flex;flex-direction:column;gap:10px}
+.grupo h2{margin:0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-variation-settings:"wdth" 75;color:var(--ink)}
+.grupo + .grupo{border-top:1.5px dashed rgba(43,29,14,.35);padding-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid rgba(43,29,14,.45);background:transparent;border-radius:6px;padding:5px 10px;font-size:14px;font-weight:600;font-variation-settings:"wdth" 88;line-height:1.25;color:var(--ink)}
+.chip:hover{background:rgba(43,29,14,.08)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--kraft-light);border-color:var(--ink)}
+.cores{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.sw{width:26px;height:26px;border-radius:5px;border:1.5px solid rgba(43,29,14,.4);padding:0}
+.sw[aria-pressed="true"]{outline:2.5px solid var(--ink);outline-offset:2px}
+.cores input[type=color]{width:34px;height:28px;border:1.5px solid rgba(43,29,14,.45);border-radius:5px;background:var(--kraft-light);padding:2px;cursor:pointer}
+.looks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+@media (max-width:520px){.looks{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}}
+.look{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 6px;border:1.5px solid rgba(43,29,14,.3);background:rgba(228,203,162,.55);border-radius:6px;font-size:12.5px;font-weight:600;font-variation-settings:"wdth" 82;color:var(--ink)}
+.look canvas{width:30px;height:60px;image-rendering:pixelated}
+.look[aria-pressed="true"]{border-color:var(--ink);background:var(--kraft-light);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.nota{margin:0;font-size:13px;color:var(--ink-soft);max-width:60ch}
+.msg{margin:0;font-size:13px;color:var(--chalk);min-height:1.2em}
+
+/* molde de costura: a textura 64×64 com as peças contornadas */
+.molde-wrap{display:flex;flex-direction:column;gap:6px}
+.molde{width:100%;aspect-ratio:1;max-width:100%;display:block;image-rendering:pixelated;border-radius:6px;touch-action:none;background:var(--kraft-light)}
+body.pintando .molde{cursor:crosshair}
+.molde-leg{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink-soft);font-variation-settings:"wdth" 82;font-variant-numeric:tabular-nums}
+
+.ferr{display:flex;flex-wrap:wrap;gap:6px}
+.fb{display:inline-flex;align-items:center;gap:6px;border:1.5px solid rgba(43,29,14,.45);background:transparent;border-radius:6px;padding:6px 10px;font-size:13.5px;font-weight:600;font-variation-settings:"wdth" 88;color:var(--ink)}
+.fb[aria-pressed="true"]{background:var(--ink);color:var(--kraft-light);border-color:var(--ink)}
+.fb:disabled{opacity:.4;cursor:default}
+.atual{display:flex;align-items:center;gap:10px}
+.atual .amostra{width:44px;height:44px;border-radius:6px;border:1.5px solid var(--ink);position:relative;overflow:hidden}
+.atual .amostra input{position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);border:0;padding:0;cursor:pointer}
+.oculto{display:none}
+label.up input{position:absolute;width:1px;height:1px;opacity:0}
+
+@media (max-width:900px){
+  .work{grid-template-columns:1fr}
+  .mesa{position:static}
+  .palco{height:min(52vh,430px)}
+  .top{gap:10px}
+  .marca small{display:none}
+  .modo{order:3;width:100%}
+  .modo button{flex:1}
+}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1 class="marca">Ateliê de Skin<small>MINECRAFT · 64×64</small></h1>
+  <div class="modo" role="group" aria-label="Modo">
+    <button id="m-vestir" aria-pressed="true">Vestir</button>
+    <button id="m-pintar" aria-pressed="false">Pintar</button>
+  </div>
+  <div class="baixar"><button class="btn" id="baixar">
+    <svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Baixar skin.png</button></div>
+</header>
+
+<main class="work">
+  <section class="mesa" aria-label="Boneco">
+    <div class="palco" id="palco">
+      <div class="ctrl">
+        <button class="tg" id="t-girar" aria-pressed="true">Girar</button>
+        <button class="tg" id="t-andar" aria-pressed="false">Andar</button>
+        <button class="tg" id="t-ext" aria-pressed="true">Camada externa</button>
+      </div>
+    </div>
+    <div class="leitura" id="leitura" aria-live="polite"></div>
+    <p class="msg" id="msg" role="status"></p>
+    <img id="salvar-img" alt="Skin pronta. Toque e segure, ou clique com o botão direito, para salvar." hidden>
+  </section>
+
+  <aside class="bancada" aria-label="Bancada">
+    <!-- VESTIR -->
+    <div id="painel-vestir" class="grupo-lista" style="display:flex;flex-direction:column;gap:20px">
+      <div class="grupo"><h2>Looks prontos</h2><div class="looks" id="looks"></div>
+        <div class="chips"><button class="chip" id="aleatorio">Sortear look</button></div></div>
+      <div class="grupo"><h2>Cabelo</h2><div class="chips" id="cabelo"></div><div class="cores" id="cabelo-cor"></div></div>
+      <div class="grupo"><h2>Óculos</h2><div class="chips" id="oculos"></div></div>
+      <div class="grupo"><h2>Na cabeça</h2><div class="chips" id="hat"></div><div class="cores" id="hat-cor"></div></div>
+      <div class="grupo"><h2>Parte de cima</h2><div class="chips" id="top"></div><div class="cores" id="top-cor"></div></div>
+      <div class="grupo"><h2>Parte de baixo</h2><div class="chips" id="bottom"></div><div class="cores" id="bottom-cor"></div></div>
+      <div class="grupo"><h2>Calçado</h2><div class="chips" id="shoes"></div><div class="cores" id="shoes-cor"></div></div>
+      <div class="grupo"><h2>Acessórios</h2><div class="chips" id="acc"></div></div>
+      <div class="grupo"><h2>Rosto</h2>
+        <p class="nota">O rosto do Pablo vem pronto. Para vestir outra pessoa, use a cabeça da skin dela; a roupa e a pintura continuam.</p>
+        <div class="chips"><button class="chip" id="rosto-pablo" aria-pressed="true">Rosto do Pablo</button>
+          <label class="chip up"><input type="file" id="rosto-up" accept="image/png">Usar cabeça de outra skin</label></div></div>
+    </div>
+
+    <!-- PINTAR -->
+    <div id="painel-pintar" class="oculto" style="flex-direction:column;gap:20px">
+      <div class="grupo"><h2>Ferramenta</h2>
+        <div class="ferr" id="ferr">
+          <button class="fb" data-f="lapis" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l1.2-4.2L16 5l3 3L8.2 18.8z"/><path d="M14 7l3 3"/></svg>Lápis</button>
+          <button class="fb" data-f="borracha" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M9 20h11"/><path d="M4.5 14.5l9-9 6 6-7.5 7.5H9z"/><path d="M9.5 9.5l6 6"/></svg>Borracha</button>
+          <button class="fb" data-f="balde" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l7-7 7 7-7 7z"/><path d="M4 11h14"/><path d="M20 15c-.8 1.4-1.3 2.4-1.3 3.2a1.3 1.3 0 0 0 2.6 0c0-.8-.5-1.8-1.3-3.2z"/></svg>Balde</button>
+          <button class="fb" data-f="conta" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 3.5l6 6-2.5 2.5-6-6z"/><path d="M12 6l-7.5 7.5V19.5H10.5L18 12"/></svg>Conta-gotas</button>
+        </div>
+        <div class="ferr">
+          <button class="fb" id="espelho" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8.5 7L4 12l4.5 5z"/><path d="M15.5 7L20 12l-4.5 5z"/></svg>Espelhar lados</button>
+          <button class="fb" id="desfazer" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 0 1 0 10h-3"/></svg>Desfazer</button>
+          <button class="fb" id="refazer" disabled><svg class="i" viewBox="0 0 24 24"><path d="M15 6l5 5-5 5"/><path d="M20 11H10a5 5 0 0 0 0 10h3"/></svg>Refazer</button>
+        </div>
+      </div>
+      <div class="grupo" id="grupo-cor"><h2>Cor</h2>
+        <div class="atual"><div class="amostra"><input type="color" id="cor-atual" value="#c4202a" aria-label="Escolher cor"></div>
+          <p class="nota" id="cor-hex">#C4202A · toque na amostra para escolher qualquer cor</p></div>
+        <div class="cores" id="paleta"></div>
+        <div class="cores" id="recentes" aria-label="Cores usadas"></div>
+      </div>
+      <div class="grupo"><h2>Camada no boneco</h2>
+        <div class="chips"><button class="chip" id="cam-base" aria-pressed="true">Base (pele e roupa)</button><button class="chip" id="cam-ext" aria-pressed="false">Externa (cabelo, jaqueta, volume)</button></div>
+        <p class="nota">No boneco: um dedo ou botão esquerdo pinta; dois dedos ou botão direito giram. No molde, cada peça já está no lugar certo da textura.</p>
+      </div>
+    </div>
+
+    <div class="grupo molde-wrap" id="molde-wrap"><h2>Molde</h2>
+      <canvas class="molde" id="molde" width="768" height="768" aria-label="Molde da skin: textura 64 por 64 com as peças contornadas"></canvas>
+      <div class="molde-leg"><span id="molde-info">Linha tracejada: peça da camada base · pontilhada: camada externa</span></div>
+      <div class="chips"><button class="chip" id="limpar">Apagar toda a pintura</button></div>
+      <p class="nota" id="limpar-conf" hidden>Apagar tudo o que você pintou? A roupa escolhida continua. <button class="chip" id="limpar-sim">Apagar</button> <button class="chip" id="limpar-nao">Manter</button></p>
+    </div>
+  </aside>
+</main>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/controls/":"./vendor/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const HEAD_PABLO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAQCAYAAACm53kpAAAClElEQVR42s1Wv2vbQBT+VDK4iiTMIYoRGuwQSigmQyklQ8dgSgmhU4fQIeQPyFA6d8jQoWP+ANOhhFI6lBJKKBlK8BBKp+DBQ4hNEcYEIYIsK96uQ/OOk5CdK7bsvsX34935fd/73jtpuMUcm3Fm6gj6McJBDGtRBwDQ2qtadez51wcnGiawasXlQT8W864faI7NOMXQbHsT3b9wmwMBBQBrURfzTs8XZORpQT8WoJmpg5k6p71Oz5/4/jsqAYSDeCQZeRszdVQrLpfXKOvlkp0/AenMZ5GRpxHYcPBXdZ2eDyqBmSiAAAf9GMzUhexlMvI06gHR9VBLl6W8lhsBstQp4wR8GhJULcFqxeXlkp0AnS6NXJqgHES67mdRAl0/0GSgxt0Cp7Lo+kH+JUCAZekzU5+J/CnLBLjZ9rRyyUa14vJqxeXUCyaxxJs6KqPynkrzy/JJr9E8/a7T80qZp0YXXQ/FU5hWJpVis+0JtXR6PsolG822pzk246Rg+j86l9gcByDtc9sZeT/rA0qWuIoKZIDyr8pZmYx0c9VqD1c4ALjMgBdEoPGLtWVxycv9QwDAh92NzDkAfDo9T5yncfP35UjSVAmQv0r/xV+5CVLAtZV7AIDl5zsYSk6t1ltsPlnDj8gAANy3dXxtnKLROBE+m6vA+Zc6AOB76zJBAmV9nIJUG+K0e4y2s/6IU6CPXQtFowDHtsAsQzgNV58CAApnR5lzAAjCCF0/xFU0xE8vTCghrS55XD/+pWGOtrD+oHTDbohnb97j2962AAQAzDJQODtCEEaIb/yc8LMgiPzItt59RHFvG45tKQVQP8ZcTTvY3VB+Si4urgAAS0vFqQWwtX84XwV0/VCh+ViZwFXO/u/2B5WPnWtjZUebAAAAAElFTkSuQmCC';
+const $ = id => document.getElementById(id);
+
+// ── cores e helpers ─────────────────────────────────────────────────────────
+const PELE = { S:[184,124,88], s:[166,110,76], d:[146,94,64], n:[128,82,56] };
+const W = [238,236,230], PRATA = [214,216,222], OURO = [232,182,48], VINHO = [112,28,42], CINZA = [128,132,140], CINZA2 = [96,100,108], LARANJA = [236,116,38], PELO = [196,176,144], COURO = [92,64,40], COURO2 = [58,40,28];
+const k = (c, f) => c.map(v => Math.max(0, Math.min(255, Math.round(v * f))));
+const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
+const toHex = c => '#' + c.slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('');
+const arm = p => p === 'bracoD' || p === 'bracoE', leg = p => p === 'pernaD' || p === 'pernaE';
+const lado = f => f === 'direita' || f === 'esquerda';
+const luma = c => .3 * c[0] + .59 * c[1] + .11 * c[2];
+const DIG = { 1: ['010','110','010','010','111'], 0: ['111','101','101','101','111'] };
+
+// ── peças: cada uma devolve a cor do pixel (ou null para deixar a de baixo) ─
+const TOPS = {
+  regata: { nome: 'Regata', cor: '#1a1a1c', f(p, f, x, y, w, h, c) {
+    if (p !== 'corpo') return null;
+    if (f === 'topo') return x <= 1 || x >= 6 ? null : c;
+    if (f === 'base' || y > 9) return null;
+    if (f === 'frente' && ((y === 0 && x >= 2 && x <= 5) || (y === 1 && x >= 3 && x <= 4) || (y <= 2 && (x === 0 || x === 7)))) return null;
+    if (f === 'costas' && y === 0 && x >= 2 && x <= 5) return null;
+    return c; } },
+  camiseta: { nome: 'Camiseta', cor: '#f2f0ea', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base' || y > 9) return null;
+      if (f === 'frente' && y === 0) return x === 3 || x === 4 ? null : (x === 2 || x === 5 ? k(c, .82) : c); return c; }
+    if (arm(p)) { if (f === 'topo') return c; if (f === 'base') return null; return y <= 3 ? (y === 3 ? k(c, .84) : c) : null; }
+    return null; } },
+  xadrez: { nome: 'Camisa xadrez', cor: '#a8322d', f(p, f, x, y, w, h, c) {
+    const xad = (x, y) => { const a = x % 4 === 1, b = y % 4 === 1; return a && b ? k(c, .45) : a || b ? k(c, .7) : c; };
+    if (p === 'corpo') { if (f === 'base') return k(c, .7); if (y > 9) return null;
+      if (f === 'frente') { if (y === 0 && (x === 3 || x === 4)) return null; if (y === 0) return k(c, .6);
+        if (x === 4 && y >= 1) return y % 3 === 2 ? [232,228,220] : k(c, .55); }
+      return xad(x, y); }
+    if (arm(p)) { if (f === 'topo') return c; if (f === 'base' || y >= h - 1) return null; return y === h - 2 ? k(c, .6) : xad(x, y); }
+    return null; } },
+  couro: { nome: 'Jaqueta de couro', cor: '#1e1e20', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .8); if (y > 10) return null;
+      if (f === 'frente') { if ((x === 3 || x === 4) && y <= 9) return y === 0 ? null : [236,234,228];
+        if ((x === 2 || x === 5) && y <= 2) return k(c, 1.8); if (x === 2 && y >= 3 && y <= 9) return PRATA; }
+      return y === 10 ? k(c, .7) : c; }
+    if (arm(p)) { if (f === 'topo') return c; if (f === 'base' || y >= h - 1) return null; return y === h - 2 ? (x % 2 ? PRATA : k(c, .7)) : c; }
+    return null; } },
+  time: { nome: 'Camisa de time', cor: '#f4c430', f(p, f, x, y, w, h, c) {
+    const num = luma(c) > 150 ? [24,40,90] : [245,245,240];
+    if (p === 'corpo') { if (f === 'base' || y > 9) return null;
+      if (f === 'frente' && y === 0) return x === 3 || x === 4 ? null : num;
+      if (f === 'costas' && y >= 3 && y <= 7) { const r = y - 3;
+        if (x >= 1 && x <= 3 && DIG[1][r][x - 1] === '1') return num; if (x >= 4 && x <= 6 && DIG[0][r][x - 4] === '1') return num; }
+      if (lado(f) && (x === 1 || x === 2)) return num;
+      return c; }
+    if (arm(p)) { if (f === 'topo') return c; if (f === 'base') return null; return y <= 3 ? (y === 3 ? num : c) : null; }
+    return null; } },
+  moletom: { nome: 'Moletom', cor: '#c6643f', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .8);
+      if (f === 'frente') { if (y === 0 && x >= 2 && x <= 5) return k(c, .8);
+        if ((x === 2 && y >= 1 && y <= 3) || (x === 5 && y >= 1 && y <= 2)) return W;
+        if (y >= 7 && y <= 9 && x >= 1 && x <= 6) return y === 7 || x === 1 || x === 6 ? k(c, .8) : c;
+        if (y === 11) return k(c, .8); }
+      if (f === 'costas' && y <= 3) return y === 3 || x === 1 || x === 6 ? k(c, .8) : c;
+      return c; }
+    if (arm(p)) { if (f === 'topo') return c; if (f === 'base' || y >= h - 1) return null; return y === h - 2 ? k(c, .8) : c; }
+    return null; } },
+  terno: { nome: 'Terno', cor: '#2c2e36', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .8); if (y > 9) return null;
+      if (f === 'frente') {
+        if ((x === 3 || x === 4) && y >= 1 && y <= 7) return VINHO;
+        if ((y <= 3 && (x === 2 || x === 5)) || (y === 0 && (x === 3 || x === 4))) return W;
+        if ((y >= 3 && y <= 6 && (x === 2 || x === 5)) || (y <= 1 && (x === 1 || x === 6))) return k(c, .74);
+        if (y === 3 && x === 6) return W; if (y === 8 && (x === 3 || x === 4)) return k(c, 1.9); }
+      return c; }
+    if (arm(p)) { if (f === 'topo') return c; if (f === 'base' || y >= h - 1) return null; return y === h - 2 ? W : c; }
+    return null; } },
+  jaleco: { nome: 'Jaleco', cor: '#f2f2ee', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .8);
+      if (f === 'frente') { if ((x === 3 || x === 4) && y <= 6) return y === 0 ? null : [156,195,230];
+        if ((x === 3 || x === 4) && y > 6) return k(c, .84);
+        if (y === 3 && x === 6) return [40,80,170]; if (y === 8 && (x === 1 || x === 6)) return k(c, .84); }
+      return c; }
+    if (arm(p)) { if (f === 'topo') return c; if (f === 'base' || y >= h - 1) return null; return y === h - 2 ? k(c, .86) : c; }
+    if (leg(p) && f !== 'base' && f !== 'topo' && y <= 3) return y === 3 ? k(c, .86) : (f === 'frente' && x === (p === 'pernaD' ? 3 : 0) ? k(c, .84) : c);
+    return null; } },
+  kimono: { nome: 'Kimono', cor: '#f0efe8', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .8);
+      if (y === 8) return f === 'frente' && (x === 3 || x === 4) ? [42,42,44] : [26,26,28];   // faixa preta
+      if (f === 'frente' && y === 9 && (x === 3 || x === 5)) return [26,26,28];
+      if (y > 9) return c;
+      if (f === 'frente') { if (y <= 2 && (x === 3 || x === 4)) return null;
+        if ((x === 2 && y <= 4) || (x === 5 && y <= 2) || (y === 3 && x === 4) || (y === 4 && x === 3)) return k(c, .8); }
+      return c; }
+    if (arm(p)) { if (f === 'topo') return c; if (f === 'base') return null; return y <= 8 ? (y === 8 ? k(c, .84) : c) : null; }
+    return null; } },
+  viking: { nome: 'Viking', cor: '#6b4a2e', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .8); if (y > 9) return null;
+      if (f === 'topo' || y <= 1) return k(PELO, (x + y) % 3 ? 1 : .88);
+      if (y === 8) return f === 'frente' && (x === 3 || x === 4) ? OURO : COURO2;
+      if (f === 'frente' && x === y - 1 && y <= 7) return COURO;
+      return c; }
+    if (arm(p)) { if (f === 'topo') return k(PELO, 1); if (f === 'base') return null; return y <= 1 ? k(PELO, (x + y) % 3 ? 1 : .88) : null; }
+    return null; } },
+  espacial: { nome: 'Traje espacial', cor: '#e8e8e4', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return CINZA;
+      if (f === 'frente') { if (y === 0 && x >= 2 && x <= 5) return CINZA;
+        if (y >= 3 && y <= 6 && x >= 2 && x <= 5) { if (y === 3 || y === 6 || x === 2 || x === 5) return CINZA2;
+          return [[220,50,50],[60,190,90],[60,120,230],[240,200,60]][(x - 3) + 2 * (y - 4)]; }
+        if (y === 9) return LARANJA; }
+      return c; }
+    if (arm(p)) { if (f === 'base' || y >= h - 3) return y === h - 3 && f !== 'base' ? LARANJA : CINZA; return y === 5 ? k(c, .86) : c; }
+    return null; } },
+  nenhuma: { nome: 'Sem camisa', cor: null, f: () => null },
+};
+
+const BOTTOMS = {
+  jeans: { nome: 'Jeans', cor: '#3e5c8a', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .8); return y === 10 ? [58,42,32] : y === 11 ? c : null; }
+    if (!leg(p) || f === 'base') return null;
+    if (f === 'frente' && (y === 6 || y === 7) && (x === 1 || x === 2)) return k(c, 1.22);
+    return (lado(f) && x === 1) || y === 9 ? k(c, .82) : c; } },
+  rasgada: { nome: 'Jeans rasgado', cor: '#5b7fae', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .8); return y === 10 ? [58,42,32] : y === 11 ? c : null; }
+    if (!leg(p) || f === 'base') return null;
+    if (f === 'frente' && ((y === 6 && x >= 1 && x <= 2) || (y === 2 && x === (p === 'pernaD' ? 2 : 1)))) return null;
+    if (f === 'frente' && (y === 5 || y === 7) && (x === 1 || x === 2)) return [228,226,218];
+    return (lado(f) && x === 1) || y === 9 ? k(c, .82) : c; } },
+  cargo: { nome: 'Cargo', cor: '#b2a282', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .8); return y === 10 ? k(c, .78) : y === 11 ? c : null; }
+    if (!leg(p) || f === 'base') return null;
+    if (lado(f) && y >= 4 && y <= 6) return y === 4 || x === 0 || x === 3 ? k(c, .8) : c;
+    return y === 9 ? k(c, .84) : c; } },
+  jogger: { nome: 'Calça de moletom', cor: '#8a8d92', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .8);
+      if (y === 10) return f === 'frente' && (x === 3 || x === 4) ? W : k(c, .84); return y === 11 ? c : null; }
+    if (!leg(p) || f === 'base') return null;
+    if (lado(f) && x === (f === 'direita' ? 0 : 3) && y <= 8) return W;
+    return y === 9 ? k(c, .78) : c; } },
+  social: { nome: 'Calça social', cor: '#2c2e36', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .8); return y === 10 ? [18,18,20] : y === 11 ? c : null; }
+    if (!leg(p) || f === 'base') return null;
+    return f === 'frente' && x === (p === 'pernaD' ? 2 : 1) ? k(c, .8) : c; } },
+  bermuda: { nome: 'Bermuda', cor: '#6f7f5a', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .8); return y === 10 ? k(c, .78) : y === 11 ? c : null; }
+    if (!leg(p) || f === 'base' || y > 6) return null;
+    return y === 6 ? k(c, .8) : c; } },
+  futebol: { nome: 'Calção de futebol', cor: '#2f6fb3', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .8); return y >= 10 ? c : null; }
+    if (!leg(p) || f === 'base' || y > 4) return null;
+    if ((f === 'direita' && x === 3) || (f === 'esquerda' && x === 0)) return W;
+    return y === 4 ? k(c, .8) : c; } },
+  luta: { nome: 'Shorts de luta', cor: '#c4202a', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .76); return y === 9 ? OURO : y >= 10 ? c : null; }
+    if (!leg(p) || f === 'base' || y > 4) return null;
+    if ((f === 'direita' && x === 3) || (f === 'esquerda' && x === 0)) return OURO;
+    return y === 4 ? k(c, .78) : c; } },
+  kimono: { nome: 'Calça de kimono', cor: '#f0efe8', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return k(c, .8); return y >= 10 ? c : null; }
+    if (!leg(p) || f === 'base' || y > 9) return null;
+    return y === 9 ? k(c, .84) : c; } },
+  espacial: { nome: 'Calça espacial', cor: '#e8e8e4', f(p, f, x, y, w, h, c) {
+    if (p === 'corpo') { if (f === 'base') return CINZA; return y >= 10 ? c : null; }
+    if (!leg(p) || f === 'base') return null;
+    if (f === 'frente' && (y === 5 || y === 6)) return CINZA;
+    if (y === 2 && lado(f)) return LARANJA;
+    return c; } },
+};
+
+const SHOES = {
+  tenis: { nome: 'Tênis', cor: '#ececE8', f(p, f, x, y, w, h, c) {
+    if (f === 'base') return [150,150,150]; if (y === 11) return [210,210,206];
+    if (y === 10) return f === 'frente' && (x === 1 || x === 2) ? k(c, .78) : c; return null; } },
+  canoalto: { nome: 'Tênis cano alto', cor: '#c4202a', f(p, f, x, y, w, h, c) {
+    if (f === 'base') return [150,150,150]; if (y === 11) return [236,234,228];
+    if (y >= 8) { if (lado(f) && y === 9 && (x === 1 || x === 2)) return [236,234,228]; return y === 8 ? k(c, .8) : c; } return null; } },
+  bota: { nome: 'Bota', cor: '#4a3524', f(p, f, x, y, w, h, c) {
+    if (f === 'base') return k(c, .55); if (y >= 8) return y === 11 ? k(c, .62) : y === 8 ? k(c, .84) : c; return null; } },
+  sapato: { nome: 'Sapato', cor: '#141416', f(p, f, x, y, w, h, c) {
+    if (f === 'base') return k(c, .6); if (y >= 10) return y === 10 && f === 'frente' && (x === 1 || x === 2) ? k(c, 4) : c; return null; } },
+  chinelo: { nome: 'Chinelo', cor: '#f4c430', f(p, f, x, y, w, h, c) {
+    if (f === 'base') return c; if (y === 11) return c;
+    if (y === 10 && f === 'frente' && (x === 1 || x === 2)) return k(c, .8); return null; } },
+  descalco: { nome: 'Descalço', cor: null, f: () => null },
+};
+
+// cabelo do Pablo: cores exatas do desenho original (para recolorir ou trocar o penteado sem mexer no rosto)
+const CAB_ORIG = { '26,20,18': 'm', '44,33,28': 'l', '12,9,8': 'd', '70,50,40': 'F', '98,68,52': 'f' };
+const LENTE_ORIG = new Set(['176,170,160', '120,112,100']);
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const fio = (c, x, y, s = 0) => { const r = ruido(x * 3 + s, y * 5 + s); return r < .3 ? k(c, .72) : r > .8 ? k(c, 1.32) : c; };
+const raspa = c => mix(c, PELE.s, .55);
+const CABELOS = {
+  cacheado: { nome: 'Cacheado (o seu)', cor: '#1a1412' },
+  raspado: { nome: 'Raspado', cor: '#1a1412', f(e, f, x, y, c) { if (e) return null;
+    const lim = { topo: 9, frente: 0, direita: 1, esquerda: 1, costas: 2 }[f]; return lim !== undefined && y <= lim ? raspa(c) : null; } },
+  afro: { nome: 'Black power', cor: '#1a1412', f(e, f, x, y, c) {
+    if (!e) { const lim = { topo: 9, frente: 1, direita: 2, esquerda: 2, costas: 4 }[f]; return lim !== undefined && y <= lim ? fio(c, x, y) : null; }
+    if (f === 'topo') return fio(c, x, y, 2);
+    if (f === 'frente') return y === 0 || (y === 1 && x % 2 === 0) ? fio(c, x, y, 3) : null;
+    if (f === 'costas') return y <= 6 || (y === 7 && x % 2) ? fio(c, x, y, 4) : null;
+    if (f === 'direita' || f === 'esquerda') return y <= 4 || (y === 5 && x % 2) ? fio(c, x, y, 5) : null; return null; } },
+  trancas: { nome: 'Tranças', cor: '#1a1412', f(e, f, x, y, c) {
+    if (!e) { const lim = { topo: 9, frente: 1, direita: 2, esquerda: 2, costas: 3 }[f]; if (lim === undefined || y > lim) return null;
+      return (f === 'topo' || f === 'costas' || f === 'frente' ? x : y) % 2 ? k(c, .7) : k(c, 1.25); }
+    if (f === 'costas') return x % 2 === 0 ? (y % 2 ? k(c, .75) : k(c, 1.2)) : null;
+    if (f === 'direita') return x <= 1 && y >= 2 ? (y % 2 ? k(c, .75) : k(c, 1.2)) : null;
+    if (f === 'esquerda') return x >= 6 && y >= 2 ? (y % 2 ? k(c, .75) : k(c, 1.2)) : null; return null; } },
+  liso: { nome: 'Liso com franja', cor: '#5a3a24', f(e, f, x, y, c) {
+    const tom = x % 3 ? c : k(c, 1.25);
+    if (!e) { const lim = { topo: 9, frente: 1, direita: 3, esquerda: 3, costas: 5 }[f]; return lim !== undefined && y <= lim ? tom : null; }
+    if (f === 'topo') return tom;
+    if (f === 'frente') return y === 0 || (y === 1 && x !== 3 && x !== 4) || (y === 2 && (x === 0 || x === 7)) ? tom : null;
+    if (f === 'costas') return y <= 6 ? tom : null;
+    if (f === 'direita' || f === 'esquerda') return y <= 5 ? tom : null; return null; } },
+  longo: { nome: 'Longo', cor: '#5a3a24', f(e, f, x, y, c) {
+    if (!e) { const lim = { topo: 9, frente: 1, direita: 4, esquerda: 4, costas: 7 }[f]; return lim !== undefined && y <= lim ? fio(c, x, y, 6) : null; }
+    if (f === 'topo') return fio(c, x, y, 7);
+    if (f === 'frente') return y === 0 ? fio(c, x, y, 8) : null;
+    if (f === 'costas') return fio(c, x, y, 9);
+    if (f === 'direita') return x <= 4 || y <= 2 ? fio(c, x, y, 10) : null;
+    if (f === 'esquerda') return x >= 3 || y <= 2 ? fio(c, x, y, 11) : null; return null; } },
+  dreads: { nome: 'Dreads', cor: '#2a1d14', f(e, f, x, y, c) {
+    if (!e) { const lim = { topo: 9, frente: 1, direita: 2, esquerda: 2, costas: 3 }[f]; return lim !== undefined && y <= lim ? fio(c, x, y, 12) : null; }
+    if (f === 'topo') return fio(c, x, y, 13);
+    if (f === 'frente') return y === 0 && x % 2 === 0 ? c : null;
+    const fio2 = y % 3 === 2 ? k(c, .7) : (y % 3 === 0 ? k(c, 1.25) : c);
+    if (f === 'costas') return x % 2 === 0 ? fio2 : null;
+    if (f === 'direita' || f === 'esquerda') return x % 2 === (f === 'direita' ? 0 : 1) ? fio2 : null; return null; } },
+  moicano: { nome: 'Moicano', cor: '#1a1412', f(e, f, x, y, c) {
+    const meio = x === 3 || x === 4;
+    if (!e) { const lim = { topo: 9, frente: 1, direita: 1, esquerda: 1, costas: 3 }[f]; if (lim === undefined || y > lim) return null;
+      return (f === 'topo' || f === 'frente' || f === 'costas') && meio ? fio(c, x, y, 14) : raspa(c); }
+    if (f === 'topo') return meio ? fio(c, x, y, 15) : null;
+    if (f === 'frente') return meio && y === 0 ? c : null;
+    if (f === 'costas') return meio && y <= 2 ? c : null; return null; } },
+  careca: { nome: 'Careca', cor: null, f: () => null },
+};
+const CORES_CABELO = ['#1a1412', '#2a1d14', '#5a3a24', '#8a5a34', '#d9b25a', '#b5502a', '#e8e4d8', '#9a9a98', '#e48fb0', '#2f8fc0', '#3d8a46', '#7a4fa0'];
+const OCULOS = {
+  grau: { nome: 'De grau (o seu)' },
+  escuros: { nome: 'Óculos escuros', lente: [26,26,32], brilho: [92,96,110], armacao: [18,18,20] },
+  espelhado: { nome: 'Espelhado', lente: [60,110,200], brilho: [170,120,220], armacao: [200,200,206] },
+  aviador: { nome: 'Aviador', lente: [90,70,40], brilho: [150,120,70], armacao: [214,190,120] },
+  nenhum: { nome: 'Sem óculos' },
+};
+
+const FUNDO = { frente: 1, direita: 2, esquerda: 2, costas: 3 };   // até onde a peça desce em cada lado da cabeça
+const HATS = {
+  nenhum: { nome: 'Nada', cor: null, f: () => null },
+  bone: { nome: 'Boné', cor: '#c4202a', f(f, x, y, c) {
+    if (f === 'topo') return (x === 3 || x === 4) && (y === 3 || y === 4) ? k(c, .78) : c; if (f === 'base' || y > FUNDO[f]) return null;
+    if (f === 'frente') return y === FUNDO.frente ? k(c, .6) : (y === 0 && x >= 3 && x <= 4 ? [240,238,230] : c);
+    if (f === 'costas' && y === FUNDO.costas && (x === 3 || x === 4)) return null; return c; } },
+  bonetras: { nome: 'Boné para trás', cor: '#1a1a1c', f(f, x, y, c) {
+    if (f === 'topo') return (x === 3 || x === 4) && (y === 3 || y === 4) ? k(c, 1.5) : c; if (f === 'base' || y > FUNDO[f]) return null;
+    if (f === 'costas') return y === FUNDO.costas ? k(c, .6) : c;
+    if (f === 'frente' && y === FUNDO.frente && (x === 3 || x === 4)) return null; return c; } },
+  chapeu: { nome: 'Chapéu', cor: '#3a3a3e', f(f, x, y, c) {
+    if (f === 'topo') return (x === 3 || x === 4) && y >= 1 && y <= 6 ? k(c, .82) : c; if (f === 'base' || y > FUNDO[f]) return null;
+    return y === FUNDO[f] ? [24,24,26] : c; } },
+  palha: { nome: 'Chapéu de palha', cor: '#d9bb6a', f(f, x, y, c) {
+    const tr = (x + y) % 2 ? k(c, .86) : c; if (f === 'topo') return tr; if (f === 'base' || y > FUNDO[f]) return null;
+    return y === FUNDO[f] ? [184,50,58] : tr; } },
+  gorro: { nome: 'Gorro', cor: '#3d4a5c', f(f, x, y, c) {
+    if (f === 'topo') return (x + y) % 3 ? c : k(c, .9); if (f === 'base' || y > FUNDO[f]) return null;
+    return y === FUNDO[f] ? k(c, .76) : (x % 2 ? k(c, .9) : c); } },
+};
+
+const ACC = {
+  corrente: { nome: 'Corrente', f: (p, f, x, y) => p === 'corpo' && f === 'frente' && ((y === 1 && (x === 2 || x === 5)) || (y === 2 && (x === 3 || x === 4))) ? PRATA : null },
+  borboleta: { nome: 'Gravata borboleta', f: (p, f, x, y) => p === 'corpo' && f === 'frente' && y === 1 && x >= 2 && x <= 5 ? (x === 2 || x === 5 ? [24,24,26] : [60,20,30]) : null },
+  cachecol: { nome: 'Cachecol', f: (p, f, x, y) => {
+    if (p !== 'corpo') return null; const c = (x + y) % 2 ? [184,50,58] : [150,36,44];
+    if (f === 'topo' && y >= 1) return c; if (y <= 1 && f !== 'base') return c; if (f === 'frente' && x === 5 && y <= 6) return y === 6 ? [240,236,226] : c; return null; } },
+  suspensorio: { nome: 'Suspensório', f: (p, f, x, y) => p === 'corpo' && (f === 'frente' || f === 'costas') && (x === 1 || x === 6) && y <= 10 ? (f === 'frente' && y === 9 ? PRATA : [128,30,34]) : null },
+  bolsa: { nome: 'Bolsa transversal', f: (p, f, x, y) => {
+    if (p !== 'corpo') return null;
+    if (f === 'frente' && x === 7 - y && y <= 7) return COURO2;
+    if (f === 'costas' && x === y && y <= 7) return COURO2;
+    if (f === 'esquerda' && y >= 8 && y <= 10) return y === 8 ? COURO2 : COURO; return null; } },
+  prajied: { nome: 'Pra jiad', f: (p, f, x, y) => arm(p) && y === 2 && !['topo','base'].includes(f) ? (x % 2 ? [30,60,150] : [196,32,42]) : null },
+  capitao: { nome: 'Faixa de capitão', f: (p, f, x, y) => p === 'bracoE' && (y === 3 || y === 4) && !['topo','base'].includes(f) ? (f === 'frente' && y === 3 && x === 1 ? [24,24,26] : [244,196,48]) : null },
+  bracadeira: { nome: 'Braçadeira', f: (p, f, x, y) => arm(p) && !['topo','base'].includes(f) && y >= 6 && y <= 9 ? (y === 6 || y === 9 ? COURO2 : COURO) : null },
+  bandagem: { nome: 'Bandagem', f: (p, f, x, y, w, h) => arm(p) && (f === 'base' || (f !== 'topo' && y >= h - 3)) ? ((x + y) % 3 ? [240,240,234] : [222,222,214]) : null },
+  relogio: { nome: 'Relógio', f: (p, f, x, y) => p === 'bracoE' && y === 9 && !['topo','base'].includes(f) ? (f === 'frente' && (x === 1 || x === 2) ? PRATA : [20,20,22]) : null },
+  mochila: { nome: 'Mochila', f: (p, f, x, y) => p === 'corpo' && f === 'costas' && y >= 1 && y <= 9 && x >= 1 && x <= 6 ? (y === 1 || y === 9 || x === 1 || x === 6 ? [52,58,70] : [74,82,98]) : null },
+};
+
+const LOOKS = [
+  { nome: 'Regata', top: 'regata', bottom: 'jeans', shoes: 'tenis', acc: ['corrente'] },
+  { nome: 'Moletom', top: 'moletom', bottom: 'cargo', shoes: 'tenis', cores: { shoes: '#1e1e20' }, acc: [] },
+  { nome: 'Lenhador', hat: 'bone', top: 'xadrez', bottom: 'jeans', shoes: 'bota', acc: ['suspensorio'] },
+  { nome: 'Motoqueiro', oculos: 'escuros', top: 'couro', bottom: 'rasgada', shoes: 'bota', cores: { shoes: '#1a1a1c' }, acc: ['relogio'] },
+  { nome: 'Jogador', cabelo: 'moicano', top: 'time', bottom: 'futebol', shoes: 'canoalto', cores: { shoes: '#f2f0ea' }, acc: ['capitao'] },
+  { nome: 'Muay Thai', cabelo: 'trancas', top: 'nenhuma', bottom: 'luta', shoes: 'descalco', acc: ['prajied', 'bandagem'] },
+  { nome: 'Jiu-jítsu', top: 'kimono', bottom: 'kimono', shoes: 'descalco', acc: [] },
+  { nome: 'Skatista', hat: 'bonetras', top: 'camiseta', bottom: 'bermuda', shoes: 'canoalto', cores: { top: '#7a4fa0', bottom: '#b2a282', shoes: '#1a1a1c' }, acc: ['bolsa'] },
+  { nome: 'Praia', oculos: 'espelhado', hat: 'palha', top: 'nenhuma', bottom: 'bermuda', shoes: 'chinelo', cores: { bottom: '#2f8fc0' }, acc: ['corrente'] },
+  { nome: 'Terno', hat: 'chapeu', top: 'terno', bottom: 'social', shoes: 'sapato', acc: ['relogio'] },
+  { nome: 'Cientista', top: 'jaleco', bottom: 'social', shoes: 'sapato', acc: ['borboleta'] },
+  { nome: 'Inverno', hat: 'gorro', top: 'moletom', bottom: 'jogger', shoes: 'bota', cores: { top: '#3d4a5c' }, acc: ['cachecol'] },
+  { nome: 'Astronauta', cabelo: 'raspado', top: 'espacial', bottom: 'espacial', shoes: 'bota', cores: { shoes: '#808490' }, acc: ['mochila'] },
+  { nome: 'Viking', cabelo: 'longo', top: 'viking', bottom: 'cargo', shoes: 'bota', cores: { bottom: '#4a3a2a', cabelo: '#b5502a' }, acc: ['bracadeira', 'bolsa'] },
+];
+const CORES = ['#1a1a1c', '#f2f0ea', '#c6643f', '#c4202a', '#f4c430', '#3d8a46', '#2f8fc0', '#3e5c8a', '#6b4a2e', '#b2a282', '#7a4fa0', '#e48fb0', '#2c2e36', '#808490'];
+const PALETA = ['#1a1a1c','#4a4a4e','#8a8d92','#d4d4d0','#f7f6f2','#b87c58','#a66e4c','#925e40','#6b4a2e','#2a1d14','#c4202a','#e0662c','#f4c430','#a8c83a','#3d8a46','#2f8fc0','#2f4fb3','#7a4fa0','#e48fb0','#5ad1c8'];
+
+// ── estado ──────────────────────────────────────────────────────────────────
+const lookState = L => ({ cabelo: L.cabelo || 'cacheado', oculos: L.oculos || 'grau', hat: L.hat || 'nenhum', top: L.top, bottom: L.bottom, shoes: L.shoes, acc: [...L.acc],
+  cor: { cabelo: L.cores?.cabelo || CABELOS[L.cabelo || 'cacheado'].cor || '#1a1412', hat: L.cores?.hat || HATS[L.hat || 'nenhum'].cor, top: L.cores?.top || TOPS[L.top].cor, bottom: L.cores?.bottom || BOTTOMS[L.bottom].cor, shoes: L.cores?.shoes || SHOES[L.shoes].cor } });
+let S = lookState(LOOKS[0]);
+let tinta = new Map();                    // índice do pixel → [r,g,b,a] pintado por cima da roupa
+let corAtual = [196,32,42], recentes = [], ferramenta = 'lapis', espelhar = true, camada = 'base', modo = 'vestir';
+try {
+  const g = JSON.parse(localStorage.getItem('atelie-skin-v2') || 'null');
+  if (g && TOPS[g.S?.top] && BOTTOMS[g.S?.bottom] && SHOES[g.S?.shoes]) { S = g.S; S.acc = S.acc.filter(a => ACC[a]); if (!HATS[S.hat]) { S.hat = 'nenhum'; S.cor.hat = null; } if (!CABELOS[S.cabelo]) { S.cabelo = 'cacheado'; S.cor.cabelo = '#1a1412'; } if (!OCULOS[S.oculos]) S.oculos = 'grau'; }
+  if (g?.tinta) tinta = new Map(g.tinta); if (g?.recentes) recentes = g.recentes; if (g?.cor) corAtual = g.cor;
+} catch (e) {}
+let salvarT = 0;
+const guardar = () => { clearTimeout(salvarT); salvarT = setTimeout(() => { try { localStorage.setItem('atelie-skin-v2', JSON.stringify({ S, tinta: [...tinta], recentes, cor: corAtual })); } catch (e) {} }, 300); };
+
+// ── mapa da textura: que peça e face é cada pixel ───────────────────────────
+const CAIXAS = [ // nome, u, v, w, h, d, externa
+  ['cabeca', 0, 0, 8, 8, 8, 0], ['cabeca', 32, 0, 8, 8, 8, 1],
+  ['corpo', 16, 16, 8, 12, 4, 0], ['corpo', 16, 32, 8, 12, 4, 1],
+  ['bracoD', 40, 16, 4, 12, 4, 0], ['bracoD', 40, 32, 4, 12, 4, 1],
+  ['bracoE', 32, 48, 4, 12, 4, 0], ['bracoE', 48, 48, 4, 12, 4, 1],
+  ['pernaD', 0, 16, 4, 12, 4, 0], ['pernaD', 0, 32, 4, 12, 4, 1],
+  ['pernaE', 16, 48, 4, 12, 4, 0], ['pernaE', 0, 48, 4, 12, 4, 1],
+];
+const faces = (u, v, w, h, d) => ({ topo: [u + d, v, w, d], base: [u + d + w, v, w, d], direita: [u, v + d, d, h], frente: [u + d, v + d, w, h], esquerda: [u + d + w, v + d, d, h], costas: [u + 2 * d + w, v + d, w, h] });
+const INFO = new Array(4096).fill(null), CHAVE = new Map();
+for (const [p, u, v, w, h, d, ext] of CAIXAS) for (const [f, [x0, y0, fw, fh]] of Object.entries(faces(u, v, w, h, d)))
+  for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) { const i = (y0 + y) * 64 + x0 + x;
+    INFO[i] = { p, f, x, y, w: fw, h: fh, ext, x0, y0 }; CHAVE.set(`${p}|${ext}|${f}|${x}|${y}`, i); }
+const ESP_P = { bracoD: 'bracoE', bracoE: 'bracoD', pernaD: 'pernaE', pernaE: 'pernaD' }, ESP_F = { direita: 'esquerda', esquerda: 'direita' };
+function espelho(i) { const n = INFO[i]; if (!n) return null;
+  return CHAVE.get(`${ESP_P[n.p] || n.p}|${n.ext}|${ESP_F[n.f] || n.f}|${n.w - 1 - n.x}|${n.y}`) ?? null; }
+const NOME_P = { cabeca: 'Cabeça', corpo: 'Tronco', bracoD: 'Braço direito', bracoE: 'Braço esquerdo', pernaD: 'Perna direita', pernaE: 'Perna esquerda' };
+
+// ── pintura da roupa ────────────────────────────────────────────────────────
+const LUZ = { frente: 1, direita: .9, esquerda: .9, costas: .82, topo: 1.08, base: .72 };
+const ruido = (x, y) => { let h = 2166136261; for (const n of [x, y, 7]) h = Math.imul(h ^ (n & 255), 16777619) >>> 0; return (h % 1000) / 1000; };
+function pele(p, f, x, y, w, h, sem) {
+  if (f === 'base') return PELE.n;
+  if (p === 'corpo') { if (f === 'topo') return PELE.S;
+    if (f === 'frente') { if (sem) { if (y === 3 && x !== 0 && x !== 7) return PELE.d; if (y >= 4 && y <= 8 && x >= 2 && x <= 5) return y === 5 || y === 7 ? PELE.d : PELE.S; }
+      return y <= 2 ? PELE.S : PELE.s; }
+    return PELE.s; }
+  if (arm(p)) return f === 'frente' || f === 'topo' ? PELE.S : (lado(f) && y >= 3 && y <= 5 ? PELE.d : PELE.s);
+  return PELE.s;
+}
+function corDe(p, f, x, y, w, h, st = S) {
+  for (const a of st.acc) { const c = ACC[a]?.f(p, f, x, y, w, h); if (c) return c; }
+  if (leg(p)) { const c = SHOES[st.shoes].f(p, f, x, y, w, h, hex(st.cor.shoes || '#000000')); if (c) return c; }
+  const t = TOPS[st.top].f(p, f, x, y, w, h, hex(st.cor.top || '#000000')); if (t) return t;
+  const b = BOTTOMS[st.bottom].f(p, f, x, y, w, h, hex(st.cor.bottom || '#000000')); if (b) return b;
+  return pele(p, f, x, y, w, h, st.top === 'nenhuma');
+}
+
+function pintaPx(D, i, c, n, sombrear = true) {
+  const v = sombrear ? k(c, LUZ[n.f] * (0.96 + 0.08 * ruido(n.x0 + n.x, n.y0 + n.y))) : c;
+  D[i * 4] = v[0]; D[i * 4 + 1] = v[1]; D[i * 4 + 2] = v[2]; D[i * 4 + 3] = 255;
+}
+function cabecaPass(D, st) {
+  const estilo = st.cabelo || 'cacheado', c = hex(st.cor.cabelo || '#1a1412'), ocl = st.oculos || 'grau';
+  const pal = { d: k(c, .65), m: c, l: k(c, 1.3), F: mix(c, PELE.s, .5), f: mix(c, PELE.s, .7) };
+  for (let i = 0; i < 4096; i++) { const n = INFO[i]; if (!n || n.p !== 'cabeca') continue;
+    const key = `${D[i * 4]},${D[i * 4 + 1]},${D[i * 4 + 2]}`, cab = CAB_ORIG[key];
+    if (!n.ext && ocl !== 'grau' && LENTE_ORIG.has(key)) { pintaPx(D, i, n.f === 'frente' ? PELE.S : PELE.d, n, false); continue; }
+    if (estilo === 'cacheado') { if (cab && D[i * 4 + 3]) { const v = pal[cab]; D[i * 4] = v[0]; D[i * 4 + 1] = v[1]; D[i * 4 + 2] = v[2]; } continue; }
+    if (n.ext) D[i * 4 + 3] = 0;
+    else if (cab && !(n.f === 'frente' && n.y === 2)) pintaPx(D, i, n.f === 'frente' ? PELE.S : PELE.s, n);
+    const h = CABELOS[estilo].f(n.ext, n.f, n.x, n.y, c); if (h) pintaPx(D, i, h, n);
+  }
+  const o = OCULOS[ocl];
+  if (o.lente) for (let i = 0; i < 4096; i++) { const n = INFO[i]; if (!n || n.p !== 'cabeca' || !n.ext) continue;
+    let v = null;
+    if (n.f === 'frente') { if (n.y === 3) v = (n.x === 1 || n.x === 2 || n.x === 5 || n.x === 6) ? (n.x === 2 || n.x === 6 ? o.brilho : o.lente) : o.armacao;
+      if (n.y === 4 && (n.x === 1 || n.x === 2 || n.x === 5 || n.x === 6)) v = o.lente; }
+    if (n.f === 'direita' && n.y === 3 && n.x >= 4) v = o.armacao;
+    if (n.f === 'esquerda' && n.y === 3 && n.x <= 3) v = o.armacao;
+    if (v) pintaPx(D, i, v, n, false); }
+}
+
+const tex = document.createElement('canvas'); tex.width = tex.height = 64;
+const tctx = tex.getContext('2d', { willReadFrequently: true });
+let headImg = null, roupa = null, ultimoBlob = null;
+function gerarRoupa(st = S) {
+  tctx.clearRect(0, 0, 64, 64);
+  if (headImg) tctx.drawImage(headImg, 0, 0, 64, 16, 0, 0, 64, 16);
+  const img = tctx.getImageData(0, 0, 64, 64), D = img.data;
+  cabecaPass(D, st);
+  for (let i = 0; i < 4096; i++) { const n = INFO[i]; if (!n || n.p === 'cabeca' || n.ext) continue;
+    const c = k(corDe(n.p, n.f, n.x, n.y, n.w, n.h, st), LUZ[n.f] * (0.96 + 0.08 * ruido(n.x0 + n.x, n.y0 + n.y)));
+    D[i * 4] = c[0]; D[i * 4 + 1] = c[1]; D[i * 4 + 2] = c[2]; D[i * 4 + 3] = 255; }
+  for (let i = 0; i < 4096; i++) { const n = INFO[i]; if (n && n.ext && n.p !== 'cabeca') D[i * 4 + 3] = 0; }
+  const hat = HATS[st.hat || 'nenhum'], hc = hex(st.cor.hat || '#000000');
+  for (let i = 0; i < 4096; i++) { const n = INFO[i]; if (!n || n.p !== 'cabeca' || !n.ext) continue;
+    const c0 = hat.f(n.f, n.x, n.y, hc); if (!c0) continue;
+    const c = k(c0, LUZ[n.f] * (0.96 + 0.08 * ruido(n.x0 + n.x, n.y0 + n.y)));
+    D[i * 4] = c[0]; D[i * 4 + 1] = c[1]; D[i * 4 + 2] = c[2]; D[i * 4 + 3] = 255; }
+  return img;
+}
+function compor() {
+  const img = new ImageData(new Uint8ClampedArray(roupa.data), 64, 64), D = img.data;
+  for (const [i, c] of tinta) { D[i * 4] = c[0]; D[i * 4 + 1] = c[1]; D[i * 4 + 2] = c[2]; D[i * 4 + 3] = c[3]; }
+  tctx.putImageData(img, 0, 0); textura.needsUpdate = true; desenharMolde();
+  ultimoBlob = null; tex.toBlob(b => { ultimoBlob = b; });
+  $('salvar-img').hidden = true; guardar();
+}
+const vestir = () => { roupa = gerarRoupa(); compor(); syncVestir(); };
+const nomeArquivo = () => `skin-${S.top}-${S.bottom}${tinta.size ? '-pintada' : ''}.png`;
+
+// ── molde ───────────────────────────────────────────────────────────────────
+const molde = $('molde'), mctx = molde.getContext('2d'), M = 12;
+let realce = -1;
+function contorno(u, v, w, h, d) { // silhueta da peça aberta: tira de cima + faixa de baixo
+  return [[u + d, v], [u + d + 2 * w, v], [u + d + 2 * w, v + d], [u + 2 * d + 2 * w, v + d], [u + 2 * d + 2 * w, v + d + h], [u, v + d + h], [u, v + d], [u + d, v + d]];
+}
+function desenharMolde() {
+  mctx.imageSmoothingEnabled = false;
+  mctx.fillStyle = '#e4cba2'; mctx.fillRect(0, 0, 768, 768);
+  mctx.strokeStyle = 'rgba(43,29,14,.12)'; mctx.lineWidth = 1;  // hachura de giz no que não é peça
+  for (let s = -768; s < 768; s += 14) { mctx.beginPath(); mctx.moveTo(s, 768); mctx.lineTo(s + 768, 0); mctx.stroke(); }
+  for (const [p, u, v, w, h, d, ext] of CAIXAS) { // fundo das peças e xadrez nas externas
+    mctx.save(); mctx.beginPath(); contorno(u, v, w, h, d).forEach(([x, y], j) => mctx[j ? 'lineTo' : 'moveTo'](x * M, y * M)); mctx.closePath(); mctx.clip();
+    mctx.fillStyle = '#efdcb9'; mctx.fillRect(0, 0, 768, 768);
+    if (ext) { mctx.fillStyle = 'rgba(43,29,14,.07)'; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if ((x + y) % 2) mctx.fillRect(x * M, y * M, M, M); }
+    mctx.restore();
+  }
+  mctx.drawImage(tex, 0, 0, 768, 768);
+  mctx.strokeStyle = 'rgba(43,29,14,.09)';
+  for (let n = 0; n <= 64; n++) { mctx.beginPath(); mctx.moveTo(n * M + .5, 0); mctx.lineTo(n * M + .5, 768); mctx.stroke(); mctx.beginPath(); mctx.moveTo(0, n * M + .5); mctx.lineTo(768, n * M + .5); mctx.stroke(); }
+  mctx.lineWidth = 2.5; mctx.strokeStyle = '#2b1d0e';
+  for (const [p, u, v, w, h, d, ext] of CAIXAS) {
+    mctx.setLineDash(ext ? [2, 5] : [9, 6]);
+    mctx.beginPath(); contorno(u, v, w, h, d).forEach(([x, y], j) => mctx[j ? 'lineTo' : 'moveTo'](x * M, y * M)); mctx.closePath(); mctx.stroke();
+  }
+  mctx.setLineDash([]);
+  if (realce >= 0 && INFO[realce]) { const n = INFO[realce];
+    mctx.lineWidth = 3; mctx.strokeStyle = '#f4c430'; mctx.strokeRect(n.x0 * M, n.y0 * M, n.w * M, n.h * M);
+    mctx.lineWidth = 2; mctx.strokeStyle = '#2b1d0e'; mctx.strokeRect((realce % 64) * M + 1, Math.floor(realce / 64) * M + 1, M - 2, M - 2); }
+}
+function descrever(i) { const n = INFO[i]; if (!n) return '';
+  return `<b>${NOME_P[n.p]}</b> · ${n.f} · camada ${n.ext ? 'externa' : 'base'} · pixel ${i % 64}, ${Math.floor(i / 64)}`; }
+
+// ── ferramentas de pintura ──────────────────────────────────────────────────
+let hist = [], refazer = [];
+function salvarPasso() { hist.push([...tinta]); if (hist.length > 60) hist.shift(); refazer = []; syncHist(); }
+function syncHist() { $('desfazer').disabled = !hist.length; $('refazer').disabled = !refazer.length; }
+function corNoPixel(i) { const d = tctx.getImageData(i % 64, Math.floor(i / 64), 1, 1).data; return [d[0], d[1], d[2], d[3]]; }
+function aplicar(i) {
+  if (i == null || !INFO[i]) return;
+  const alvos = [i]; if (espelhar) { const m = espelho(i); if (m != null && m !== i) alvos.push(m); }
+  if (ferramenta === 'conta') { const c = corNoPixel(i); if (c[3]) definirCor(c.slice(0, 3)); escolherFerramenta('lapis'); return; }
+  if (ferramenta === 'balde') { for (const a of alvos) balde(a); compor(); return; }
+  for (const a of alvos) {
+    if (ferramenta === 'lapis') tinta.set(a, [...corAtual, 255]);
+    else if (INFO[a].ext) tinta.set(a, [0, 0, 0, 0]); else tinta.delete(a);
+  }
+  compor();
+}
+function balde(i) { // enche a face inteira onde a cor é igual à do ponto clicado
+  const n = INFO[i], alvo = corNoPixel(i).join(), fila = [i], visto = new Set([i]);
+  while (fila.length) { const a = fila.pop(); tinta.set(a, [...corAtual, 255]);
+    const ax = a % 64, ay = Math.floor(a / 64);
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const bx = ax + dx, by = ay + dy;
+      if (bx < n.x0 || by < n.y0 || bx >= n.x0 + n.w || by >= n.y0 + n.h) continue;
+      const b = by * 64 + bx; if (visto.has(b)) continue; visto.add(b); if (corNoPixel(b).join() === alvo) fila.push(b); } }
+}
+function definirCor(c) {
+  corAtual = c; $('cor-atual').value = toHex(c); $('cor-hex').textContent = toHex(c).toUpperCase() + ' · toque na amostra para escolher qualquer cor';
+  const h = toHex(c); recentes = [h, ...recentes.filter(r => r !== h)].slice(0, 10); desenharRecentes(); syncPaleta(); guardar();
+}
+function escolherFerramenta(f) { ferramenta = f; $('ferr').querySelectorAll('.fb').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f)); }
+
+// pintar no molde
+let arrastando = false, ultimo = null;
+function pixelDoMolde(e) { const r = molde.getBoundingClientRect(); const x = Math.floor((e.clientX - r.left) / r.width * 64), y = Math.floor((e.clientY - r.top) / r.height * 64);
+  return x >= 0 && y >= 0 && x < 64 && y < 64 ? y * 64 + x : null; }
+function linha(a, b, fn) { let x0 = a % 64, y0 = Math.floor(a / 64); const x1 = b % 64, y1 = Math.floor(b / 64), dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let er = dx + dy;
+  for (;;) { fn(y0 * 64 + x0); if (x0 === x1 && y0 === y1) break; const e2 = 2 * er; if (e2 >= dy) { er += dy; x0 += sx; } if (e2 <= dx) { er += dx; y0 += sy; } } }
+molde.addEventListener('pointerdown', e => {
+  if (modo !== 'pintar') { definirModo('pintar'); }
+  const i = pixelDoMolde(e); if (i == null || !INFO[i]) return;
+  molde.setPointerCapture(e.pointerId); arrastando = true; ultimo = i;
+  if (ferramenta !== 'conta') salvarPasso(); aplicar(i); usarRecente();
+});
+molde.addEventListener('pointermove', e => {
+  const i = pixelDoMolde(e); realce = i ?? -1; $('molde-info').innerHTML = i != null && INFO[i] ? descrever(i) : 'Linha tracejada: peça da camada base · pontilhada: camada externa';
+  if (arrastando && i != null && i !== ultimo && (ferramenta === 'lapis' || ferramenta === 'borracha')) { linha(ultimo, i, p => { if (INFO[p]) aplicarSem(p); }); compor(); ultimo = i; }
+  else desenharMolde();
+});
+molde.addEventListener('pointerup', () => { arrastando = false; });
+molde.addEventListener('pointerleave', () => { realce = -1; desenharMolde(); });
+function aplicarSem(i) { // mesma regra do lápis/borracha, sem recompor a cada pixel
+  const alvos = [i]; if (espelhar) { const m = espelho(i); if (m != null && m !== i) alvos.push(m); }
+  for (const a of alvos) { if (ferramenta === 'lapis') tinta.set(a, [...corAtual, 255]); else if (INFO[a].ext) tinta.set(a, [0,0,0,0]); else tinta.delete(a); }
+}
+function usarRecente() { if (ferramenta === 'lapis' || ferramenta === 'balde') { const h = toHex(corAtual); if (recentes[0] !== h) { recentes = [h, ...recentes.filter(r => r !== h)].slice(0, 10); desenharRecentes(); } } }
+
+// ── 3D ──────────────────────────────────────────────────────────────────────
+const palco = $('palco');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); palco.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(32, 1, 1, 500); cam.position.set(26, 26, 62);
+const ctl = new OrbitControls(cam, renderer.domElement);
+ctl.target.set(0, 16, 0); ctl.enablePan = false; ctl.minDistance = 24; ctl.maxDistance = 120; ctl.autoRotate = true; ctl.autoRotateSpeed = 1.6; ctl.enableDamping = true; ctl.update();
+scene.add(new THREE.HemisphereLight(0xfff6e0, 0x3a5a48, 2.3));
+const sol = new THREE.DirectionalLight(0xffffff, 1.3); sol.position.set(20, 40, 30); scene.add(sol);
+const textura = new THREE.CanvasTexture(tex);
+textura.magFilter = textura.minFilter = THREE.NearestFilter; textura.colorSpace = THREE.SRGBColorSpace; textura.generateMipmaps = false;
+const malhasBase = [], malhasExt = [];
+function caixa(u, v, w, h, d, inf) {
+  const g = new THREE.BoxGeometry(w + inf * 2, h + inf * 2, d + inf * 2), uv = g.attributes.uv;
+  const R = (x, y, ww, hh) => [x / 64, (x + ww) / 64, 1 - y / 64, 1 - (y + hh) / 64];
+  [R(u + d + w, v + d, d, h), R(u, v + d, d, h), R(u + d, v, w, d), R(u + d + w, v, w, d), R(u + d, v + d, w, h), R(u + 2 * d + w, v + d, w, h)]
+    .forEach(([a, b, t, bt], i) => { uv.setXY(i * 4, a, t); uv.setXY(i * 4 + 1, b, t); uv.setXY(i * 4 + 2, a, bt); uv.setXY(i * 4 + 3, b, bt); });
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: textura, transparent: true, alphaTest: .5, side: inf ? THREE.DoubleSide : THREE.FrontSide }));
+  const fs = faces(u, v, w, h, d); m.userData.rects = [fs.esquerda, fs.direita, fs.topo, fs.base, fs.frente, fs.costas];
+  (inf ? malhasExt : malhasBase).push(m); return m;
+}
+function membro(base, over, w, h, d, pivo, desloc, inf) {
+  const g = new THREE.Group(); g.position.set(...pivo);
+  for (const [[u, v], i] of [[base, 0], [over, inf]]) { const m = caixa(u, v, w, h, d, i); m.position.set(...desloc); g.add(m); }
+  scene.add(g); return g;
+}
+const cabeca = membro([0, 0], [32, 0], 8, 8, 8, [0, 24, 0], [0, 4, 0], .5);
+membro([16, 16], [16, 32], 8, 12, 4, [0, 18, 0], [0, 0, 0], .25);
+const bD = membro([40, 16], [40, 32], 4, 12, 4, [-6, 24, 0], [0, -6, 0], .25), bE = membro([32, 48], [48, 48], 4, 12, 4, [6, 24, 0], [0, -6, 0], .25);
+const pD = membro([0, 16], [0, 32], 4, 12, 4, [-2, 12, 0], [0, -6, 0], .25), pE = membro([16, 48], [0, 48], 4, 12, 4, [2, 12, 0], [0, -6, 0], .25);
+const sombra = new THREE.Mesh(new THREE.CircleGeometry(9, 40), new THREE.MeshBasicMaterial({ color: 0x0b2219, transparent: true, opacity: .35 }));
+sombra.rotation.x = -Math.PI / 2; sombra.position.y = .01; scene.add(sombra);
+
+let andar = false;
+function tamanho() { const r = palco.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); }
+new ResizeObserver(tamanho).observe(palco); tamanho();
+const relogio = new THREE.Clock();
+renderer.setAnimationLoop(() => { const t = relogio.getElapsedTime(), a = andar ? Math.sin(t * 5) * .7 : 0;
+  bD.rotation.x = a; bE.rotation.x = -a; pD.rotation.x = -a; pE.rotation.x = a; cabeca.rotation.y = andar ? Math.sin(t * 2.5) * .12 : 0;
+  ctl.update(); renderer.render(scene, cam); });
+
+// pintar no boneco
+const ray = new THREE.Raycaster(), ponto = new THREE.Vector2();
+function pixelDo3D(e) {
+  const r = renderer.domElement.getBoundingClientRect(); ponto.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ponto, cam); const hit = ray.intersectObjects(camada === 'ext' ? malhasExt : malhasBase, false)[0]; if (!hit) return null;
+  const [x0, y0, w, h] = hit.object.userData.rects[Math.floor(hit.faceIndex / 2)];
+  const px = Math.min(x0 + w - 1, Math.max(x0, Math.floor(hit.uv.x * 64))), py = Math.min(y0 + h - 1, Math.max(y0, Math.floor((1 - hit.uv.y) * 64)));
+  return py * 64 + px;
+}
+let pintando3D = false;
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (modo !== 'pintar' || e.button !== 0 || (e.pointerType === 'touch' && !e.isPrimary)) return;
+  const i = pixelDo3D(e); if (i == null) return;
+  pintando3D = true; ultimo = i; if (ferramenta !== 'conta') salvarPasso(); aplicar(i); usarRecente();
+});
+renderer.domElement.addEventListener('pointermove', e => {
+  if (modo !== 'pintar') return; const i = pixelDo3D(e);
+  $('leitura').innerHTML = i != null ? descrever(i) : '';
+  if (pintando3D && i != null && i !== ultimo && (ferramenta === 'lapis' || ferramenta === 'borracha')) { aplicar(i); ultimo = i; }
+});
+addEventListener('pointerup', () => { pintando3D = false; });
+renderer.domElement.addEventListener('contextmenu', e => { if (modo === 'pintar') e.preventDefault(); });
+
+// ── modos ───────────────────────────────────────────────────────────────────
+function opacidadeExt() { const ver = $('t-ext').getAttribute('aria-pressed') === 'true';
+  for (const m of malhasExt) { m.visible = ver || (modo === 'pintar' && camada === 'ext'); m.material.opacity = modo === 'pintar' && camada === 'base' ? .35 : 1; } }
+function definirModo(m) {
+  modo = m; document.body.classList.toggle('pintando', m === 'pintar');
+  $('m-vestir').setAttribute('aria-pressed', m === 'vestir'); $('m-pintar').setAttribute('aria-pressed', m === 'pintar');
+  $('painel-vestir').style.display = m === 'vestir' ? 'flex' : 'none'; $('painel-pintar').style.display = m === 'pintar' ? 'flex' : 'none'; $('painel-pintar').classList.remove('oculto');
+  if (m === 'pintar') { ctl.autoRotate = false; $('t-girar').setAttribute('aria-pressed', 'false');
+    ctl.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.ROTATE }; ctl.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_ROTATE }; }
+  else { ctl.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: null }; ctl.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }; $('leitura').textContent = ''; }
+  const mw = $('molde-wrap');
+  if (m === 'pintar') $('grupo-cor').after(mw); else $('painel-vestir').after(mw);
+  opacidadeExt();
+}
+$('m-vestir').onclick = () => definirModo('vestir'); $('m-pintar').onclick = () => definirModo('pintar');
+$('t-andar').onclick = e => { andar = !andar; e.currentTarget.setAttribute('aria-pressed', andar); };
+$('t-girar').onclick = e => { ctl.autoRotate = !ctl.autoRotate; e.currentTarget.setAttribute('aria-pressed', ctl.autoRotate); };
+$('t-ext').onclick = e => { const v = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', v); opacidadeExt(); };
+for (const [id, c] of [['cam-base', 'base'], ['cam-ext', 'ext']]) $(id).onclick = () => { camada = c; $('cam-base').setAttribute('aria-pressed', c === 'base'); $('cam-ext').setAttribute('aria-pressed', c === 'ext'); opacidadeExt(); };
+$('ferr').querySelectorAll('.fb').forEach(b => b.onclick = () => escolherFerramenta(b.dataset.f));
+$('espelho').onclick = e => { espelhar = !espelhar; e.currentTarget.setAttribute('aria-pressed', espelhar); };
+$('desfazer').onclick = () => { if (!hist.length) return; refazer.push([...tinta]); tinta = new Map(hist.pop()); compor(); syncHist(); };
+$('refazer').onclick = () => { if (!refazer.length) return; hist.push([...tinta]); tinta = new Map(refazer.pop()); compor(); syncHist(); };
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? $('refazer') : $('desfazer')).click(); } });
+$('cor-atual').oninput = e => definirCor(hex(e.target.value));
+$('limpar').onclick = () => { $('limpar-conf').hidden = false; };
+$('limpar-nao').onclick = () => { $('limpar-conf').hidden = true; };
+$('limpar-sim').onclick = () => { salvarPasso(); tinta = new Map(); compor(); $('limpar-conf').hidden = true; };
+
+function paletaEm(el, lista) {
+  el.replaceChildren(...lista.map(h => { const b = document.createElement('button'); b.className = 'sw'; b.style.background = h; b.dataset.c = h; b.setAttribute('aria-label', 'Cor ' + h);
+    b.onclick = () => { definirCor(hex(h)); if (ferramenta === 'conta' || ferramenta === 'borracha') escolherFerramenta('lapis'); }; return b; }));
+}
+function syncPaleta() { const h = toHex(corAtual); document.querySelectorAll('#paleta .sw, #recentes .sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.c.toLowerCase() === h)); }
+function desenharRecentes() { paletaEm($('recentes'), recentes); syncPaleta(); }
+
+// ── vestir: interface ───────────────────────────────────────────────────────
+function chips(el, mapa, chave) {
+  el.replaceChildren(...Object.entries(mapa).map(([id, o]) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = o.nome; b.dataset.id = id;
+    b.onclick = () => { S[chave] = id; if (o.cor) S.cor[chave] = o.cor; vestir(); }; return b; }));
+}
+function cores(el, chave, lista = CORES) {
+  const bts = lista.map(c => { const b = document.createElement('button'); b.className = 'sw'; b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', 'Cor ' + c); b.onclick = () => { S.cor[chave] = c; vestir(); }; return b; });
+  const inp = document.createElement('input'); inp.type = 'color'; inp.id = chave + '-livre'; inp.setAttribute('aria-label', 'Escolher outra cor'); inp.oninput = () => { S.cor[chave] = inp.value; vestir(); };
+  el.replaceChildren(...bts, inp);
+}
+chips($('cabelo'), CABELOS, 'cabelo'); cores($('cabelo-cor'), 'cabelo', CORES_CABELO); chips($('oculos'), OCULOS, 'oculos'); chips($('hat'), HATS, 'hat'); cores($('hat-cor'), 'hat'); chips($('top'), TOPS, 'top'); chips($('bottom'), BOTTOMS, 'bottom'); chips($('shoes'), SHOES, 'shoes');
+cores($('top-cor'), 'top'); cores($('bottom-cor'), 'bottom'); cores($('shoes-cor'), 'shoes');
+$('acc').replaceChildren(...Object.entries(ACC).map(([id, o]) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = o.nome; b.dataset.id = id;
+  b.onclick = () => { S.acc = S.acc.includes(id) ? S.acc.filter(a => a !== id) : [...S.acc, id]; vestir(); }; return b; }));
+function syncVestir() {
+  $('oculos').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === S.oculos));
+  for (const ch of ['cabelo', 'hat', 'top', 'bottom', 'shoes']) {
+    $(ch).querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === S[ch]));
+    const temCor = { cabelo: CABELOS, hat: HATS, top: TOPS, bottom: BOTTOMS, shoes: SHOES }[ch][S[ch]].cor !== null; $(ch + '-cor').style.display = temCor ? 'flex' : 'none';
+    $(ch + '-cor').querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.c.toLowerCase() === (S.cor[ch] || '').toLowerCase()));
+    if (S.cor[ch]) $(ch + '-livre').value = S.cor[ch];
+  }
+  $('acc').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', S.acc.includes(b.dataset.id)));
+  const atual = JSON.stringify({ ...S, acc: [...S.acc].sort() });
+  $('looks').querySelectorAll('.look').forEach((b, i) => { const L = lookState(LOOKS[i]); L.acc.sort(); b.setAttribute('aria-pressed', JSON.stringify(L) === atual); });
+}
+const FRENTE = [[[8,8],[40,8],8,8,[4,0]],[[20,20],[20,36],8,12,[4,8]],[[44,20],[44,36],4,12,[0,8]],[[36,52],[52,52],4,12,[12,8]],[[4,20],[4,36],4,12,[4,20]],[[20,52],[4,52],4,12,[8,20]]];
+function miniaturas() {
+  $('looks').replaceChildren(...LOOKS.map(L => {
+    tctx.putImageData(gerarRoupa(lookState(L)), 0, 0);
+    const b = document.createElement('button'); b.className = 'look';
+    const c = document.createElement('canvas'); c.width = 16; c.height = 32; const x = c.getContext('2d');
+    for (const [[bx, by], [ox, oy], w, h, [px, py]] of FRENTE) { x.drawImage(tex, bx, by, w, h, px, py, w, h); x.drawImage(tex, ox, oy, w, h, px, py, w, h); }
+    b.append(c, Object.assign(document.createElement('span'), { textContent: L.nome }));
+    b.onclick = () => { S = lookState(L); vestir(); }; return b; }));
+}
+$('aleatorio').onclick = () => {
+  const pick = o => { const ks = Object.keys(o); return ks[Math.floor(Math.random() * ks.length)]; }, cor = () => CORES[Math.floor(Math.random() * CORES.length)];
+  S = { cabelo: pick(CABELOS), oculos: pick(OCULOS), hat: Math.random() < .5 ? 'nenhum' : pick(HATS), top: pick(TOPS), bottom: pick(BOTTOMS), shoes: pick(SHOES), acc: Object.keys(ACC).filter(() => Math.random() < .18), cor: { cabelo: CORES_CABELO[Math.floor(Math.random() * CORES_CABELO.length)], hat: cor(), top: cor(), bottom: cor(), shoes: cor() } }; vestir();
+};
+
+// rosto
+const carregar = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
+$('rosto-pablo').onclick = async () => { headImg = await carregar(HEAD_PABLO); $('rosto-pablo').setAttribute('aria-pressed', 'true'); vestir(); };
+$('rosto-up').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try { const i = await carregar(URL.createObjectURL(file));
+    if (i.width !== 64 || (i.height !== 64 && i.height !== 32)) { $('msg').textContent = 'Esse arquivo não é uma skin: ela precisa ter 64×64 ou 64×32 pixels.'; return; }
+    headImg = i; $('rosto-pablo').setAttribute('aria-pressed', 'false'); $('msg').textContent = 'Cabeça trocada. A roupa e a pintura continuam.'; vestir();
+  } catch (err) { $('msg').textContent = 'Não consegui abrir esse arquivo. Use o PNG da skin.'; } finally { e.target.value = ''; }
+};
+
+// baixar: salva o PNG direto pelo navegador
+$('baixar').onclick = () => {
+  const nome = nomeArquivo();
+  tex.toBlob(b => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $('msg').textContent = 'Skin salva: ' + nome + '. No Minecraft Java: minecraft.net › Perfil › Skin › Clássico. No Bedrock: Vestiário › Importar.';
+  }, 'image/png');
+};
+
+// início
+headImg = await carregar(HEAD_PABLO);
+miniaturas(); paletaEm($('paleta'), PALETA); desenharRecentes(); definirCor(corAtual); escolherFerramenta('lapis');
+roupa = gerarRoupa(); compor(); syncVestir(); definirModo('vestir'); syncHist();
+</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body>
+</html>
