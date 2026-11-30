@@ -119,6 +119,7 @@ label.up input{position:absolute;width:1px;height:1px;opacity:0}
     <button id="m-vestir" aria-pressed="true">Vestir</button>
     <button id="m-pintar" aria-pressed="false">Pintar</button>
   </div>
+  <a class="btn sec" href="avatar/" style="text-decoration:none">Avatar falante</a>
   <div class="baixar"><button class="btn" id="baixar">
     <svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Baixar skin.png</button></div>
 </header>
@@ -512,7 +513,10 @@ try {
   if (g?.tinta) tinta = new Map(g.tinta); if (g?.recentes) recentes = g.recentes; if (g?.cor) corAtual = g.cor;
 } catch (e) {}
 let salvarT = 0;
-const guardar = () => { clearTimeout(salvarT); salvarT = setTimeout(() => { try { localStorage.setItem('atelie-skin-v2', JSON.stringify({ S, tinta: [...tinta], recentes, cor: corAtual })); } catch (e) {} }, 300); };
+const guardar = () => { clearTimeout(salvarT); salvarT = setTimeout(() => { try {
+  localStorage.setItem('atelie-skin-v2', JSON.stringify({ S, tinta: [...tinta], recentes, cor: corAtual }));
+  localStorage.setItem('atelie-skin-png', tex.toDataURL('image/png'));   // a tela do avatar usa esta skin
+} catch (e) {} }, 300); };
 
 // ── mapa da textura: que peça e face é cada pixel ───────────────────────────
 const CAIXAS = [ // nome, u, v, w, h, d, externa

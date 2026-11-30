@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Avatar Falante · Ateliê de Skin</title>
+<meta name="description" content="Seu boneco do Minecraft fala com a sua voz: grave um vídeo e mande no WhatsApp.">
+<meta name="theme-color" content="#1d5642">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icones/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../icones/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+:root{
+  --mat:#1d5642; --mat-deep:#163f31; --mat-line:rgba(244,214,120,.09); --mat-line-strong:rgba(244,214,120,.2);
+  --chalk:#f3ead6; --chalk-dim:#bcd0c3; --kraft:#d6b689; --kraft-light:#e4cba2; --ink:#2b1d0e; --ink-soft:#5a4329;
+  --tape:#f4c430; --rec:#d8342c; --ui:"Archivo","Arial Narrow",Arial,sans-serif; color-scheme:dark;
+}
+html,body{margin:0;height:100%}
+body{background-color:var(--mat);color:var(--chalk);font:15px/1.45 var(--ui);
+  background-image:linear-gradient(var(--mat-line-strong) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line-strong) 1px,transparent 1px),
+    linear-gradient(var(--mat-line) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line) 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,16px 16px,16px 16px}
+::selection{background:var(--tape);color:var(--ink)}
+:focus-visible{outline:2px solid var(--tape);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start;padding-block:12px 28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.marca{margin:0;font-weight:800;font-size:22px;font-variation-settings:"wdth" 118;letter-spacing:-.01em}
+.volta{margin-left:auto;color:var(--chalk);font-weight:700;font-variation-settings:"wdth" 90;text-decoration:none;border:1.5px solid rgba(243,234,214,.5);border-radius:8px;padding:7px 12px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.palco{position:relative;display:flex;justify-content:center;min-width:0}
+.quadro{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35);border:1.5px solid rgba(243,234,214,.3);background:#0e2a20}
+.quadro canvas{display:block;width:100%;height:100%}
+.quadro.v{aspect-ratio:9/16;height:min(78vh,760px);max-width:100%}
+.quadro.q{aspect-ratio:1/1;width:min(100%,640px)}
+.selo{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;background:rgba(14,30,24,.72);border-radius:999px;padding:5px 11px 5px 8px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.selo .ponto{width:10px;height:10px;border-radius:50%;background:#7a8a80}
+.selo.gravando .ponto{background:var(--rec);animation:pisca 1s steps(2) infinite}
+@keyframes pisca{50%{opacity:.25}}
+.nivel{position:absolute;right:12px;top:14px;width:84px;height:8px;border-radius:4px;background:rgba(14,30,24,.72);overflow:hidden}
+.nivel i{display:block;height:100%;width:0;background:var(--tape)}
+.bancada{background:var(--kraft);color:var(--ink);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.28);background-image:radial-gradient(rgba(90,67,41,.10) 1px,transparent 1px);background-size:5px 5px;min-width:0}
+.grupo{display:flex;flex-direction:column;gap:8px}
+.grupo + .grupo{border-top:1.5px dashed rgba(43,29,14,.35);padding-top:14px}
+.grupo h2{margin:0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-variation-settings:"wdth" 75}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid rgba(43,29,14,.45);background:transparent;border-radius:6px;padding:6px 11px;font-size:14px;font-weight:600;font-variation-settings:"wdth" 88;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--kraft-light);border-color:var(--ink)}
+.chip input[type=color]{width:22px;height:18px;border:0;padding:0;background:none;vertical-align:middle;margin-left:4px}
+label.chip input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.nota{margin:0;font-size:13px;color:var(--ink-soft)}
+.acoes{display:flex;flex-direction:column;gap:8px}
+.btn{border:0;border-radius:10px;padding:13px 16px;font-weight:800;font-size:16px;font-variation-settings:"wdth" 95;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--tape);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.btn.rec{background:var(--rec);color:#fff8ef}
+.btn.sec{background:transparent;color:var(--ink);border:1.5px solid rgba(43,29,14,.5);box-shadow:none}
+.btn:disabled{opacity:.45;cursor:default}
+.msg{margin:0;font-size:13.5px;min-height:1.2em;color:var(--ink)}
+.resultado{display:flex;flex-direction:column;gap:10px}
+.resultado video{width:100%;max-height:52vh;border-radius:8px;background:#0e2a20}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .quadro.v{height:min(62vh,640px)}
+}
+@media (prefers-reduced-motion:reduce){ .selo.gravando .ponto{animation:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1 class="marca">Avatar falante</h1>
+    <a class="volta" href="../"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Ateliê</a>
+  </header>
+
+  <section class="palco" aria-label="Avatar">
+    <div class="quadro v" id="quadro">
+      <div class="selo" id="selo"><span class="ponto"></span><span id="tempo">Microfone desligado</span></div>
+      <div class="nivel" aria-hidden="true"><i id="nivel"></i></div>
+    </div>
+  </section>
+
+  <aside class="bancada">
+    <div class="grupo acoes">
+      <button class="btn" id="mic"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Ligar microfone</button>
+      <button class="btn rec" id="gravar" disabled><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg>Gravar vídeo</button>
+      <p class="msg" id="msg" role="status">Ligue o microfone e fale: o boneco mexe a boca com a sua voz. Vídeos de até 60 s.</p>
+    </div>
+
+    <div class="grupo resultado" id="resultado" hidden>
+      <h2>Seu vídeo</h2>
+      <video id="video" controls playsinline></video>
+      <button class="btn" id="enviar"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 4v11M7.5 8.5L12 4l4.5 4.5"/></svg>Enviar (WhatsApp e outros)</button>
+      <button class="btn sec" id="salvar"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Salvar no aparelho</button>
+      <button class="btn sec" id="descartar">Gravar outro</button>
+    </div>
+
+    <div class="grupo"><h2>Formato</h2>
+      <div class="chips"><button class="chip" id="f-v" aria-pressed="true">Vertical 9:16 (status)</button><button class="chip" id="f-q" aria-pressed="false">Quadrado (conversa)</button></div></div>
+    <div class="grupo"><h2>Fundo</h2><div class="chips" id="fundos"></div></div>
+    <div class="grupo"><h2>Enquadramento</h2>
+      <div class="chips"><button class="chip" id="z-rosto" aria-pressed="false">Rosto</button><button class="chip" id="z-busto" aria-pressed="true">Busto</button><button class="chip" id="z-corpo" aria-pressed="false">Corpo inteiro</button></div></div>
+    <div class="grupo"><h2>Skin</h2>
+      <p class="nota" id="skin-origem">Usando a skin padrão.</p>
+      <div class="chips"><label class="chip"><input type="file" id="skin-up" accept="image/png">Carregar outra skin</label><button class="chip" id="skin-atelie">Usar a do Ateliê</button></div></div>
+  </aside>
+</div>
+
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $ = id => document.getElementById(id);
+const SKIN_PADRAO = 'data:image/png;base64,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';
+
+// ── textura: skin base + boca e piscada desenhadas por cima ─────────────────
+const base = document.createElement('canvas'); base.width = base.height = 64; const bctx = base.getContext('2d', { willReadFrequently: true });
+const tex = document.createElement('canvas'); tex.width = tex.height = 64; const tctx = tex.getContext('2d');
+const textura = new THREE.CanvasTexture(tex);
+textura.magFilter = textura.minFilter = THREE.NearestFilter; textura.colorSpace = THREE.SRGBColorSpace; textura.generateMipmaps = false;
+let estadoRosto = '';
+const px = (x, y) => { const d = bctx.getImageData(x, y, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; };
+let PELE_PALPEBRA = '#b87c58';
+function rosto(boca, olhoFechado) {
+  const chave = boca + '|' + olhoFechado; if (chave === estadoRosto) return; estadoRosto = chave;
+  tctx.clearRect(0, 0, 64, 64); tctx.drawImage(base, 0, 0);
+  const p = (x, y, c) => { tctx.fillStyle = c; tctx.fillRect(x, y, 1, 1); };
+  // boca na frente da cabeça: linha 6 (y 14), colunas 3 e 4 (x 11 e 12)
+  if (boca === 1) { p(11, 14, '#3a1410'); p(12, 14, '#3a1410'); }
+  if (boca === 2) { for (const x of [10, 11, 12, 13]) p(x, 15, '#3a1410'); p(10, 14, '#3a1410'); p(13, 14, '#3a1410'); p(11, 14, '#ece6da'); p(12, 14, '#ece6da'); }
+  if (olhoFechado) for (const x of [9, 10, 13, 14]) p(x, 11, PELE_PALPEBRA);
+  textura.needsUpdate = true;
+}
+async function usarSkin(src, origem) {
+  const img = await new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
+  if (img.width !== 64 || (img.height !== 64 && img.height !== 32)) throw new Error('tamanho');
+  bctx.clearRect(0, 0, 64, 64); bctx.drawImage(img, 0, 0);
+  if (img.height === 32) { bctx.drawImage(img, 0, 16, 16, 16, 16, 48, 16, 16); bctx.drawImage(img, 40, 16, 16, 16, 32, 48, 16, 16); } // skin antiga: copia braço e perna
+  PELE_PALPEBRA = px(9, 13); estadoRosto = ''; rosto(0, false);
+  $('skin-origem').textContent = origem;
+}
+
+// ── cena ────────────────────────────────────────────────────────────────────
+const quadro = $('quadro');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); quadro.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(30, 9 / 16, 1, 500);
+scene.add(new THREE.HemisphereLight(0xfff6e0, 0x3a5a48, 2.3));
+const sol = new THREE.DirectionalLight(0xffffff, 1.3); sol.position.set(18, 40, 34); scene.add(sol);
+
+function caixa(u, v, w, h, d, inf) {
+  const g = new THREE.BoxGeometry(w + inf * 2, h + inf * 2, d + inf * 2), uv = g.attributes.uv;
+  const R = (x, y, ww, hh) => [x / 64, (x + ww) / 64, 1 - y / 64, 1 - (y + hh) / 64];
+  [R(u + d + w, v + d, d, h), R(u, v + d, d, h), R(u + d, v, w, d), R(u + d + w, v, w, d), R(u + d, v + d, w, h), R(u + 2 * d + w, v + d, w, h)]
+    .forEach(([a, b, t, bt], i) => { uv.setXY(i * 4, a, t); uv.setXY(i * 4 + 1, b, t); uv.setXY(i * 4 + 2, a, bt); uv.setXY(i * 4 + 3, b, bt); });
+  return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: textura, transparent: true, alphaTest: .5, side: inf ? THREE.DoubleSide : THREE.FrontSide }));
+}
+function membro(base, over, w, h, d, pivo, desloc, inf, pai = scene) {
+  const g = new THREE.Group(); g.position.set(...pivo);
+  for (const [[u, v], i] of [[base, 0], [over, inf]]) { const m = caixa(u, v, w, h, d, i); m.position.set(...desloc); g.add(m); }
+  pai.add(g); return g;
+}
+const corpo = new THREE.Group(); scene.add(corpo);
+const cabeca = membro([0, 0], [32, 0], 8, 8, 8, [0, 24, 0], [0, 4, 0], .5, corpo);
+const tronco = membro([16, 16], [16, 32], 8, 12, 4, [0, 18, 0], [0, 0, 0], .25, corpo);
+const bD = membro([40, 16], [40, 32], 4, 12, 4, [-6, 24, 0], [0, -6, 0], .25, corpo), bE = membro([32, 48], [48, 48], 4, 12, 4, [6, 24, 0], [0, -6, 0], .25, corpo);
+membro([0, 16], [0, 32], 4, 12, 4, [-2, 12, 0], [0, -6, 0], .25, corpo); membro([16, 48], [0, 48], 4, 12, 4, [2, 12, 0], [0, -6, 0], .25, corpo);
+
+// fundos desenhados em pixel, no mesmo mundo do Ateliê
+function fundoCanvas(tipo, cor) {
+  const c = document.createElement('canvas'); c.width = 270; c.height = 480; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  if (tipo === 'mesa') { x.fillStyle = '#1d5642'; x.fillRect(0, 0, 270, 480);
+    for (let p = 0; p < 480; p += 12) { x.fillStyle = p % 60 ? 'rgba(244,214,120,.10)' : 'rgba(244,214,120,.22)'; x.fillRect(0, p, 270, 1); x.fillRect(p, 0, 1, 480); } }
+  if (tipo === 'ceu') { const g = x.createLinearGradient(0, 0, 0, 480); g.addColorStop(0, '#5f9ae8'); g.addColorStop(1, '#b8d8f6'); x.fillStyle = g; x.fillRect(0, 0, 270, 480);
+    x.fillStyle = '#ffffff'; for (const [cx, cy, w] of [[20, 70, 60], [160, 40, 80], [110, 150, 50], [190, 220, 64], [10, 300, 56]]) { x.fillRect(cx, cy, w, 10); x.fillRect(cx + 8, cy - 8, w - 20, 8); }
+    x.fillStyle = '#5c9c3a'; x.fillRect(0, 400, 270, 80); x.fillStyle = '#7a5434'; x.fillRect(0, 416, 270, 64); }
+  if (tipo === 'noite') { x.fillStyle = '#0d1530'; x.fillRect(0, 0, 270, 480);
+    let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; x.fillStyle = '#f3ead6'; for (let i = 0; i < 70; i++) x.fillRect(Math.floor(r() * 270), Math.floor(r() * 380), r() < .2 ? 2 : 1, r() < .2 ? 2 : 1);
+    x.fillStyle = '#e8e4cc'; x.fillRect(200, 50, 30, 30); x.fillStyle = '#cfcab0'; x.fillRect(206, 58, 6, 6); x.fillRect(218, 68, 5, 5); }
+  if (tipo === 'kraft') { x.fillStyle = '#d6b689'; x.fillRect(0, 0, 270, 480); x.fillStyle = 'rgba(90,67,41,.14)'; for (let i = 0; i < 480; i += 4) for (let j = (i / 4) % 2 * 2; j < 270; j += 4) x.fillRect(j, i, 1, 1); }
+  if (tipo === 'cor' || tipo === 'chroma') { x.fillStyle = tipo === 'chroma' ? '#00b140' : cor; x.fillRect(0, 0, 270, 480); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; return t;
+}
+const FUNDOS = [['mesa', 'Mesa de corte'], ['ceu', 'Céu'], ['noite', 'Noite'], ['kraft', 'Kraft'], ['chroma', 'Chroma verde'], ['cor', 'Cor']];
+let fundo = 'mesa', corFundo = '#c4202a';
+function aplicarFundo() { scene.background = fundoCanvas(fundo, corFundo); $('fundos').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === fundo)); }
+$('fundos').replaceChildren(...FUNDOS.map(([id, nome]) => {
+  const b = document.createElement(id === 'cor' ? 'label' : 'button'); b.className = 'chip'; b.dataset.f = id; b.textContent = nome;
+  if (id === 'cor') { const inp = document.createElement('input'); inp.type = 'color'; inp.value = corFundo; inp.setAttribute('aria-label', 'Cor do fundo');
+    inp.oninput = () => { corFundo = inp.value; fundo = 'cor'; aplicarFundo(); }; b.append(inp); b.onclick = () => { fundo = 'cor'; aplicarFundo(); }; }
+  else b.onclick = () => { fundo = id; aplicarFundo(); };
+  return b; }));
+
+// formato e enquadramento
+let formato = 'v', zoom = 'busto';
+const ENQ = { rosto: { y: 28, d: { v: 52, q: 30 } }, busto: { y: 23, d: { v: 78, q: 46 } }, corpo: { y: 16, d: { v: 104, q: 84 } } };
+function aplicarFormato() {
+  const [w, h] = formato === 'v' ? [720, 1280] : [720, 720];
+  renderer.setSize(w, h, false); cam.aspect = w / h;
+  const e = ENQ[zoom]; cam.position.set(0, e.y + 2, e.d[formato]); cam.lookAt(0, e.y, 0); cam.updateProjectionMatrix();
+  quadro.className = 'quadro ' + formato;
+  $('f-v').setAttribute('aria-pressed', formato === 'v'); $('f-q').setAttribute('aria-pressed', formato === 'q');
+  for (const z of ['rosto', 'busto', 'corpo']) $('z-' + z).setAttribute('aria-pressed', zoom === z);
+}
+$('f-v').onclick = () => { if (!gravando) { formato = 'v'; aplicarFormato(); } };
+$('f-q').onclick = () => { if (!gravando) { formato = 'q'; aplicarFormato(); } };
+for (const z of ['rosto', 'busto', 'corpo']) $('z-' + z).onclick = () => { zoom = z; aplicarFormato(); };
+
+// ── microfone ───────────────────────────────────────────────────────────────
+let mic = null, analisador = null, dados = null, nivel = 0;
+$('mic').onclick = async () => {
+  if (mic) { mic.getTracks().forEach(t => t.stop()); mic = null; analisador = null; $('mic').lastChild.textContent = 'Ligar microfone'; $('gravar').disabled = true; $('tempo').textContent = 'Microfone desligado'; return; }
+  try {
+    mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume();
+    analisador = ctx.createAnalyser(); analisador.fftSize = 1024; dados = new Float32Array(analisador.fftSize);
+    ctx.createMediaStreamSource(mic).connect(analisador);
+    $('mic').lastChild.textContent = 'Desligar microfone'; $('gravar').disabled = false; $('tempo').textContent = 'Pronto para gravar';
+    $('msg').textContent = 'Fale alguma coisa para testar. Quando quiser, toque em Gravar vídeo.';
+  } catch (e) { mic = null; $('msg').textContent = 'Não consegui usar o microfone. Libere o acesso ao microfone nas permissões do navegador e tente de novo.'; }
+};
+
+// ── gravação ────────────────────────────────────────────────────────────────
+let gravando = false, gravador = null, pedacos = [], inicio = 0, arquivo = null, urlVideo = null;
+function tipoVideo() {
+  for (const t of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'])
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t;
+  return '';
+}
+$('gravar').onclick = () => {
+  if (gravando) { gravador.stop(); return; }
+  if (!window.MediaRecorder || !renderer.domElement.captureStream) { $('msg').textContent = 'Este navegador não grava vídeo. Use o Chrome (Android) ou o Safari (iPhone) atualizado.'; return; }
+  const tipo = tipoVideo();
+  const fluxo = new MediaStream([...renderer.domElement.captureStream(30).getVideoTracks(), ...(mic ? mic.getAudioTracks() : [])]);
+  gravador = new MediaRecorder(fluxo, tipo ? { mimeType: tipo, videoBitsPerSecond: 3_500_000 } : {});
+  pedacos = []; gravador.ondataavailable = e => { if (e.data.size) pedacos.push(e.data); };
+  gravador.onstop = () => {
+    gravando = false; $('selo').classList.remove('gravando'); $('gravar').lastChild.textContent = 'Gravar vídeo'; $('tempo').textContent = 'Pronto para gravar';
+    const mime = (gravador.mimeType || tipo || 'video/webm').split(';')[0], ext = mime.includes('mp4') ? 'mp4' : 'webm';
+    const blob = new Blob(pedacos, { type: mime });
+    arquivo = new File([blob], `avatar-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.${ext}`, { type: mime });
+    if (urlVideo) URL.revokeObjectURL(urlVideo); urlVideo = URL.createObjectURL(blob);
+    $('video').src = urlVideo; $('resultado').hidden = false;
+    $('enviar').hidden = !(navigator.canShare && navigator.canShare({ files: [arquivo] }));
+    $('msg').textContent = ext === 'mp4' ? 'Vídeo pronto. Toque em Enviar e escolha o WhatsApp.' : 'Vídeo pronto, mas este navegador gravou em WebM: o WhatsApp pode não aceitar. No Chrome atualizado ou no Safari sai em MP4.';
+    $('resultado').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+  gravador.start(500); gravando = true; inicio = performance.now();
+  $('selo').classList.add('gravando'); $('gravar').lastChild.textContent = 'Parar'; $('resultado').hidden = true;
+};
+$('enviar').onclick = async () => { try { await navigator.share({ files: [arquivo], title: 'Meu avatar' }); } catch (e) { if (e.name !== 'AbortError') $('msg').textContent = 'Não deu para abrir o compartilhamento. Use Salvar no aparelho e envie pela galeria.'; } };
+$('salvar').onclick = () => { const a = document.createElement('a'); a.href = urlVideo; a.download = arquivo.name; document.body.append(a); a.click(); a.remove(); $('msg').textContent = 'Vídeo salvo: ' + arquivo.name; };
+$('descartar').onclick = () => { $('resultado').hidden = true; $('msg').textContent = 'Pronto para outro vídeo.'; };
+
+// ── animação ────────────────────────────────────────────────────────────────
+const relogio = new THREE.Clock(); let fala = 0;
+renderer.setAnimationLoop(() => {
+  const t = relogio.getElapsedTime();
+  if (analisador) { analisador.getFloatTimeDomainData(dados); let s = 0; for (const v of dados) s += v * v; const rms = Math.sqrt(s / dados.length);
+    const alvo = Math.min(1, Math.max(0, (rms - .012) * 9)); nivel += (alvo - nivel) * (alvo > nivel ? .55 : .18); }
+  else nivel *= .9;
+  fala += (nivel - fala) * .1;
+  $('nivel').style.width = Math.round(nivel * 100) + '%';
+  rosto(nivel > .38 ? 2 : nivel > .12 ? 1 : 0, (t % 3.7) < .13);
+  cabeca.rotation.y = Math.sin(t * .7) * .16 + Math.sin(t * 3.1) * .05 * fala;
+  cabeca.rotation.x = Math.sin(t * 1.3) * .03 - nivel * .12 + Math.sin(t * 13) * .05 * nivel;
+  cabeca.rotation.z = Math.sin(t * .9) * .04;
+  tronco.scale.y = 1 + Math.sin(t * 2.2) * .008;
+  bD.rotation.x = -fala * .5 + Math.sin(t * 2.4) * .04; bD.rotation.z = -fala * .15;
+  bE.rotation.x = Math.sin(t * 2.1 + 1) * .04 - fala * .2 * Math.sin(t * 4);
+  corpo.rotation.y = Math.sin(t * .4) * .08;
+  if (gravando) { const s = (performance.now() - inicio) / 1000; $('tempo').textContent = 'Gravando ' + Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); if (s >= 60) gravador.stop(); }
+  renderer.render(scene, cam);
+});
+
+// ── skin ────────────────────────────────────────────────────────────────────
+function skinDoAtelie() { try { return localStorage.getItem('atelie-skin-png'); } catch (e) { return null; } }
+$('skin-atelie').onclick = async () => { const s = skinDoAtelie(); if (!s) { $('msg').textContent = 'Ainda não tem skin salva no Ateliê deste aparelho. Monte uma lá e volte aqui.'; return; } await usarSkin(s, 'Usando a skin que você montou no Ateliê.'); };
+$('skin-up').onchange = async e => { const f = e.target.files[0]; if (!f) return;
+  try { await usarSkin(URL.createObjectURL(f), 'Usando a skin ' + f.name + '.'); } catch (err) { $('msg').textContent = 'Esse arquivo não é uma skin: precisa ser um PNG de 64×64 pixels.'; } finally { e.target.value = ''; } };
+
+aplicarFundo(); aplicarFormato();
+const doAtelie = skinDoAtelie();
+try { if (doAtelie) await usarSkin(doAtelie, 'Usando a skin que você montou no Ateliê.'); else await usarSkin(SKIN_PADRAO, 'Usando a skin padrão (regata). Monte a sua no Ateliê e ela aparece aqui.'); }
+catch (e) { await usarSkin(SKIN_PADRAO, 'Usando a skin padrão.'); }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+</script>
+</body>
+</html>
