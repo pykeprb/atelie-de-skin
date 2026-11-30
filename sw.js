@@ -1,5 +1,5 @@
 // Guarda o app para abrir sem internet. Trocar VERSAO a cada publicação.
-const VERSAO = 'atelie-v2';
+const VERSAO = 'atelie-v3';
 const ARQUIVOS = ['./', './index.html', './avatar/', './avatar/index.html', './manifest.webmanifest', './vendor/three.module.js', './vendor/OrbitControls.js',
   './icones/icone-180.png', './icones/icone-192.png', './icones/icone-512.png', './icones/icone-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting())); });
