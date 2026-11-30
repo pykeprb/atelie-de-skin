@@ -119,6 +119,7 @@ label.up input{position:absolute;width:1px;height:1px;opacity:0}
     <button id="m-vestir" aria-pressed="true">Vestir</button>
     <button id="m-pintar" aria-pressed="false">Pintar</button>
   </div>
+  <a class="btn sec" href="foto/" style="text-decoration:none">Foto vira skin</a>
   <a class="btn sec" href="avatar/" style="text-decoration:none">Avatar falante</a>
   <div class="baixar"><button class="btn" id="baixar">
     <svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Baixar skin.png</button></div>
@@ -150,10 +151,12 @@ label.up input{position:absolute;width:1px;height:1px;opacity:0}
       <div class="grupo"><h2>Parte de baixo</h2><div class="chips" id="bottom"></div><div class="cores" id="bottom-cor"></div></div>
       <div class="grupo"><h2>Calçado</h2><div class="chips" id="shoes"></div><div class="cores" id="shoes-cor"></div></div>
       <div class="grupo"><h2>Acessórios</h2><div class="chips" id="acc"></div></div>
-      <div class="grupo"><h2>Rosto</h2>
-        <p class="nota">O rosto do Pablo vem pronto. Para vestir outra pessoa, use a cabeça da skin dela; a roupa e a pintura continuam.</p>
+      <div class="grupo"><h2>Rosto e pele</h2>
+        <p class="nota" id="rosto-nota">O rosto do Pablo vem pronto. Para outra pessoa, transforme uma foto em rosto ou use a cabeça da skin dela; a roupa e a pintura continuam.</p>
         <div class="chips"><button class="chip" id="rosto-pablo" aria-pressed="true">Rosto do Pablo</button>
-          <label class="chip up"><input type="file" id="rosto-up" accept="image/png">Usar cabeça de outra skin</label></div></div>
+          <button class="chip" id="rosto-foto" aria-pressed="false" hidden>Rosto da foto</button>
+          <label class="chip up"><input type="file" id="rosto-up" accept="image/png">Usar cabeça de outra skin</label></div>
+        <div class="cores" id="pele-cor" aria-label="Tom de pele do corpo"></div></div>
     </div>
 
     <!-- PINTAR -->
@@ -201,7 +204,9 @@ const HEAD_PABLO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAQCAYAAA
 const $ = id => document.getElementById(id);
 
 // ── cores e helpers ─────────────────────────────────────────────────────────
-const PELE = { S:[184,124,88], s:[166,110,76], d:[146,94,64], n:[128,82,56] };
+const tons = h => { const c = [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16)); return { S: c, s: c.map(v => Math.round(v * .9)), d: c.map(v => Math.round(v * .79)), n: c.map(v => Math.round(v * .7)) }; };
+let PELE = tons('#b87c58');
+const TONS_PELE = ['#f3d2b8', '#e6b897', '#d9a07a', '#b87c58', '#9a6440', '#7a4a2c', '#5a3420', '#3e2416'];
 const W = [238,236,230], PRATA = [214,216,222], OURO = [232,182,48], VINHO = [112,28,42], CINZA = [128,132,140], CINZA2 = [96,100,108], LARANJA = [236,116,38], PELO = [196,176,144], COURO = [92,64,40], COURO2 = [58,40,28];
 const k = (c, f) => c.map(v => Math.max(0, Math.min(255, Math.round(v * f))));
 const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -386,7 +391,7 @@ const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const fio = (c, x, y, s = 0) => { const r = ruido(x * 3 + s, y * 5 + s); return r < .3 ? k(c, .72) : r > .8 ? k(c, 1.32) : c; };
 const raspa = c => mix(c, PELE.s, .55);
 const CABELOS = {
-  cacheado: { nome: 'Cacheado (o seu)', cor: '#1a1412' },
+  cacheado: { nome: 'Original do rosto', cor: '#1a1412' },
   raspado: { nome: 'Raspado', cor: '#1a1412', f(e, f, x, y, c) { if (e) return null;
     const lim = { topo: 9, frente: 0, direita: 1, esquerda: 1, costas: 2 }[f]; return lim !== undefined && y <= lim ? raspa(c) : null; } },
   afro: { nome: 'Black power', cor: '#1a1412', f(e, f, x, y, c) {
@@ -433,7 +438,7 @@ const CABELOS = {
 };
 const CORES_CABELO = ['#1a1412', '#2a1d14', '#5a3a24', '#8a5a34', '#d9b25a', '#b5502a', '#e8e4d8', '#9a9a98', '#e48fb0', '#2f8fc0', '#3d8a46', '#7a4fa0'];
 const OCULOS = {
-  grau: { nome: 'De grau (o seu)' },
+  grau: { nome: 'Original do rosto' },
   escuros: { nome: 'Óculos escuros', lente: [26,26,32], brilho: [92,96,110], armacao: [18,18,20] },
   espelhado: { nome: 'Espelhado', lente: [60,110,200], brilho: [170,120,220], armacao: [200,200,206] },
   aviador: { nome: 'Aviador', lente: [90,70,40], brilho: [150,120,70], armacao: [214,190,120] },
@@ -506,15 +511,17 @@ const lookState = L => ({ cabelo: L.cabelo || 'cacheado', oculos: L.oculos || 'g
   cor: { cabelo: L.cores?.cabelo || CABELOS[L.cabelo || 'cacheado'].cor || '#1a1412', hat: L.cores?.hat || HATS[L.hat || 'nenhum'].cor, top: L.cores?.top || TOPS[L.top].cor, bottom: L.cores?.bottom || BOTTOMS[L.bottom].cor, shoes: L.cores?.shoes || SHOES[L.shoes].cor } });
 let S = lookState(LOOKS[0]);
 let tinta = new Map();                    // índice do pixel → [r,g,b,a] pintado por cima da roupa
+let tomPele = '#b87c58', rostoFonte = 'pablo';
 let corAtual = [196,32,42], recentes = [], ferramenta = 'lapis', espelhar = true, camada = 'base', modo = 'vestir';
 try {
   const g = JSON.parse(localStorage.getItem('atelie-skin-v2') || 'null');
   if (g && TOPS[g.S?.top] && BOTTOMS[g.S?.bottom] && SHOES[g.S?.shoes]) { S = g.S; S.acc = S.acc.filter(a => ACC[a]); if (!HATS[S.hat]) { S.hat = 'nenhum'; S.cor.hat = null; } if (!CABELOS[S.cabelo]) { S.cabelo = 'cacheado'; S.cor.cabelo = '#1a1412'; } if (!OCULOS[S.oculos]) S.oculos = 'grau'; }
+  if (g?.tomPele) tomPele = g.tomPele; if (g?.rosto) rostoFonte = g.rosto;
   if (g?.tinta) tinta = new Map(g.tinta); if (g?.recentes) recentes = g.recentes; if (g?.cor) corAtual = g.cor;
 } catch (e) {}
 let salvarT = 0;
 const guardar = () => { clearTimeout(salvarT); salvarT = setTimeout(() => { try {
-  localStorage.setItem('atelie-skin-v2', JSON.stringify({ S, tinta: [...tinta], recentes, cor: corAtual }));
+  localStorage.setItem('atelie-skin-v2', JSON.stringify({ S, tinta: [...tinta], recentes, cor: corAtual, tomPele, rosto: rostoFonte }));
   localStorage.setItem('atelie-skin-png', tex.toDataURL('image/png'));   // a tela do avatar usa esta skin
 } catch (e) {} }, 300); };
 
@@ -586,6 +593,7 @@ const tex = document.createElement('canvas'); tex.width = tex.height = 64;
 const tctx = tex.getContext('2d', { willReadFrequently: true });
 let headImg = null, roupa = null, ultimoBlob = null;
 function gerarRoupa(st = S) {
+  PELE = tons(tomPele);
   tctx.clearRect(0, 0, 64, 64);
   if (headImg) tctx.drawImage(headImg, 0, 0, 64, 16, 0, 0, 64, 16);
   const img = tctx.getImageData(0, 0, 64, 64), D = img.data;
@@ -843,12 +851,20 @@ $('aleatorio').onclick = () => {
 
 // rosto
 const carregar = src => new Promise((ok, erro) => { const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = src; });
-$('rosto-pablo').onclick = async () => { headImg = await carregar(HEAD_PABLO); $('rosto-pablo').setAttribute('aria-pressed', 'true'); vestir(); };
+const cabecaFoto = () => { try { return localStorage.getItem('atelie-cabeca'); } catch (e) { return null; } };
+function marcarRosto() { $('rosto-pablo').setAttribute('aria-pressed', rostoFonte === 'pablo'); $('rosto-foto').setAttribute('aria-pressed', rostoFonte === 'foto'); $('rosto-foto').hidden = !cabecaFoto(); }
+$('rosto-pablo').onclick = async () => { headImg = await carregar(HEAD_PABLO); rostoFonte = 'pablo'; tomPele = '#b87c58'; marcarRosto(); syncPele(); vestir(); };
+$('rosto-foto').onclick = async () => { const f = cabecaFoto(); if (!f) return; headImg = await carregar(f); rostoFonte = 'foto'; marcarRosto(); vestir(); };
+function syncPele() { $('pele-cor').querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.c.toLowerCase() === tomPele.toLowerCase())); const i = $('pele-livre'); if (i) i.value = tomPele; }
+(() => { const bts = TONS_PELE.map(c => { const b = document.createElement('button'); b.className = 'sw'; b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', 'Tom de pele ' + c);
+    b.onclick = () => { tomPele = c; syncPele(); vestir(); }; return b; });
+  const inp = document.createElement('input'); inp.type = 'color'; inp.id = 'pele-livre'; inp.setAttribute('aria-label', 'Escolher outro tom de pele'); inp.oninput = () => { tomPele = inp.value; syncPele(); vestir(); };
+  $('pele-cor').replaceChildren(...bts, inp); })();
 $('rosto-up').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
   try { const i = await carregar(URL.createObjectURL(file));
     if (i.width !== 64 || (i.height !== 64 && i.height !== 32)) { $('msg').textContent = 'Esse arquivo não é uma skin: ela precisa ter 64×64 ou 64×32 pixels.'; return; }
-    headImg = i; $('rosto-pablo').setAttribute('aria-pressed', 'false'); $('msg').textContent = 'Cabeça trocada. A roupa e a pintura continuam.'; vestir();
+    headImg = i; rostoFonte = 'arquivo'; marcarRosto(); $('msg').textContent = 'Cabeça trocada. A roupa e a pintura continuam.'; vestir();
   } catch (err) { $('msg').textContent = 'Não consegui abrir esse arquivo. Use o PNG da skin.'; } finally { e.target.value = ''; }
 };
 
@@ -864,6 +880,8 @@ $('baixar').onclick = () => {
 
 // início
 headImg = await carregar(HEAD_PABLO);
+if (rostoFonte === 'foto' && cabecaFoto()) { try { headImg = await carregar(cabecaFoto()); } catch (e) { rostoFonte = 'pablo'; } } else if (rostoFonte !== 'pablo') rostoFonte = 'pablo';
+marcarRosto(); syncPele();
 miniaturas(); paletaEm($('paleta'), PALETA); desenharRecentes(); definirCor(corAtual); escolherFerramenta('lapis');
 roupa = gerarRoupa(); compor(); syncVestir(); definirModo('vestir'); syncHist();
 </script>

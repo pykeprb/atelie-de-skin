@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Foto vira Skin · Ateliê de Skin</title>
+<meta name="description" content="Mande uma foto e o rosto vira uma skin de Minecraft com as cores de verdade.">
+<meta name="theme-color" content="#1d5642">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icones/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="../icones/icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+:root{
+  --mat:#1d5642; --mat-line:rgba(244,214,120,.09); --mat-line-strong:rgba(244,214,120,.2);
+  --chalk:#f3ead6; --chalk-dim:#bcd0c3; --kraft:#d6b689; --kraft-light:#e4cba2; --ink:#2b1d0e; --ink-soft:#5a4329; --tape:#f4c430;
+  --ui:"Archivo","Arial Narrow",Arial,sans-serif; color-scheme:dark;
+}
+html,body{margin:0;min-height:100%}
+body{background-color:var(--mat);color:var(--chalk);font:15px/1.45 var(--ui);
+  background-image:linear-gradient(var(--mat-line-strong) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line-strong) 1px,transparent 1px),
+    linear-gradient(var(--mat-line) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line) 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,16px 16px,16px 16px}
+::selection{background:var(--tape);color:var(--ink)}
+:focus-visible{outline:2px solid var(--tape);outline-offset:2px}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start;padding-block:12px 32px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.marca{margin:0;font-weight:800;font-size:22px;font-variation-settings:"wdth" 118}
+.volta{margin-left:auto;color:var(--chalk);font-weight:700;text-decoration:none;border:1.5px solid rgba(243,234,214,.5);border-radius:8px;padding:7px 12px;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.mesa{display:flex;flex-direction:column;gap:12px;min-width:0}
+.foto{position:relative;border-radius:12px;overflow:hidden;border:1.5px dashed rgba(243,234,214,.35);min-height:320px;display:flex;align-items:center;justify-content:center;background:rgba(14,42,32,.5)}
+.foto canvas{display:block;max-width:100%;max-height:72vh;height:auto}
+.vazio{display:flex;flex-direction:column;align-items:center;gap:14px;padding:40px 20px;text-align:center;max-width:420px}
+.vazio p{margin:0;color:var(--chalk-dim)}
+.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:800;font-size:15.5px;font-variation-settings:"wdth" 95;display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--tape);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.2);text-decoration:none}
+.btn.sec{background:transparent;color:var(--chalk);border:1.5px solid rgba(243,234,214,.55);box-shadow:none}
+label.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.linha{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.bancada{background:var(--kraft);color:var(--ink);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 30px rgba(0,0,0,.28);
+  background-image:radial-gradient(rgba(90,67,41,.10) 1px,transparent 1px);background-size:5px 5px;min-width:0}
+.grupo{display:flex;flex-direction:column;gap:8px}
+.grupo + .grupo{border-top:1.5px dashed rgba(43,29,14,.35);padding-top:14px}
+.grupo h2{margin:0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-variation-settings:"wdth" 75}
+.previa{display:flex;gap:14px;align-items:center}
+.previa canvas{width:128px;height:128px;image-rendering:pixelated;border-radius:6px;background:#efdcb9;flex:none;border:1.5px solid rgba(43,29,14,.4)}
+.previa .lados{display:flex;flex-direction:column;gap:6px}
+.previa .lados canvas{width:60px;height:60px}
+.amostras{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.am{display:flex;align-items:center;gap:8px;border:1.5px solid rgba(43,29,14,.35);border-radius:6px;padding:5px 8px;font-size:13.5px;font-weight:600;font-variation-settings:"wdth" 88}
+.am input{width:30px;height:24px;border:1.5px solid rgba(43,29,14,.4);border-radius:4px;padding:1px;background:var(--kraft-light);cursor:pointer;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid rgba(43,29,14,.45);background:transparent;border-radius:6px;padding:6px 11px;font-size:14px;font-weight:600;font-variation-settings:"wdth" 88;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--kraft-light);border-color:var(--ink)}
+.nota{margin:0;font-size:13px;color:var(--ink-soft)}
+.msg{margin:0;font-size:13.5px;min-height:1.2em}
+.bancada .btn{width:100%}
+@media (max-width:860px){ .app{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1 class="marca">Foto vira skin</h1>
+    <a class="volta" href="../"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Ateliê</a>
+  </header>
+
+  <section class="mesa">
+    <div class="foto" id="foto">
+      <div class="vazio" id="vazio">
+        <svg class="i" viewBox="0 0 24 24" style="width:40px;height:40px"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+        <p>Use uma foto de frente, com o rosto bem iluminado e sem nada tapando. A foto fica só no seu aparelho: nada é enviado.</p>
+        <div class="linha">
+          <label class="btn"><input type="file" id="arquivo" accept="image/*">Escolher foto</label>
+          <label class="btn sec"><input type="file" id="tirar" accept="image/*" capture="user">Tirar foto agora</label>
+        </div>
+      </div>
+      <canvas id="tela" hidden></canvas>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+  </section>
+
+  <aside class="bancada" id="bancada">
+    <div class="grupo"><h2>Rosto em pixel</h2>
+      <div class="previa"><canvas id="frente" width="8" height="8" aria-label="Frente do rosto em pixel"></canvas>
+        <div class="lados"><canvas id="lado" width="8" height="8" aria-label="Lado da cabeça"></canvas><canvas id="nuca" width="8" height="8" aria-label="Nuca"></canvas></div></div>
+      <p class="nota" id="previa-nota">Escolha uma foto para começar.</p></div>
+    <div class="grupo"><h2>Cores tiradas da foto</h2>
+      <div class="amostras" id="amostras"></div>
+      <p class="nota">Toque numa cor para corrigir. Luz amarelada ou sombra mudam a cor da foto.</p></div>
+    <div class="grupo"><h2>Cabelo</h2><div class="chips" id="estilos"></div></div>
+    <div class="grupo"><h2>Detalhes</h2>
+      <div class="chips"><button class="chip" id="t-oculos" aria-pressed="false">Usa óculos</button><button class="chip" id="t-barba" aria-pressed="false">Barba</button><button class="chip" id="t-bigode" aria-pressed="false">Bigode</button></div></div>
+    <div class="grupo">
+      <button class="btn" id="levar" disabled><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Levar para o Ateliê</button>
+      <p class="nota">No Ateliê a pessoa ganha roupa, pode ser pintada, baixada e usada no avatar falante.</p></div>
+  </aside>
+</div>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const MODELO = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+
+// cores que o Ateliê reconhece como cabelo e lente (assim os penteados e óculos de lá funcionam neste rosto)
+const CAB = { m: [26,20,18], l: [44,33,28], d: [12,9,8], F: [70,50,40], f: [98,68,52] };
+const LENTE = { G: [176,170,160], g: [120,112,100] };
+const ESTILOS = [['cacheado', 'Curto (da foto)'], ['afro', 'Black power'], ['liso', 'Liso com franja'], ['longo', 'Longo'], ['trancas', 'Tranças'], ['dreads', 'Dreads'], ['moicano', 'Moicano'], ['raspado', 'Raspado'], ['careca', 'Careca']];
+const ITENS = [['pele', 'Pele'], ['cabelo', 'Cabelo'], ['sobrancelha', 'Sobrancelha'], ['olhos', 'Olhos'], ['boca', 'Boca'], ['roupa', 'Roupa']];
+const C = { pele: '#b87c58', cabelo: '#1a1412', sobrancelha: '#2a1d14', olhos: '#3a2416', boca: '#8a4a3c', roupa: '#3e5c8a' };
+let estilo = 'cacheado', oculos = false, barba = false, bigode = false, temFoto = false, pontos = null;
+
+const hex = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
+const toHex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+const k = (c, f) => c.map(v => Math.max(0, Math.min(255, Math.round(v * f))));
+const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+const lum = c => .3 * c[0] + .59 * c[1] + .11 * c[2];
+const longe = (c, cores) => { for (const r of cores) if (Math.abs(c[0] - r[0]) + Math.abs(c[1] - r[1]) + Math.abs(c[2] - r[2]) < 4) return [c[0] + 5, c[1] + 4, c[2] + 3]; return c; };
+
+// ── montagem da cabeça (faixa 64×16 da skin) ────────────────────────────────
+function montarCabeca() {
+  const pele = hex(C.pele), S = pele, s = k(pele, .9), d = k(pele, .79), n = k(pele, .7);
+  const proibidas = [...Object.values(CAB), ...Object.values(LENTE)];
+  const B = longe(k(hex(C.sobrancelha), .85), proibidas), I = longe(hex(C.olhos), proibidas), W = [236,230,222];
+  const L = longe(mix(hex(C.boca), d, .25), proibidas), BAR = longe(mix(hex(C.cabelo), d, .15), proibidas);
+  const P = { S, s, d, n, H: CAB.m, h: CAB.l, k: CAB.d, F: CAB.F, f: CAB.f, B, I, W, L, G: LENTE.G, g: LENTE.g, R: BAR };
+  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 16; const x = cv.getContext('2d');
+  const pinta = (ox, oy, linhas) => linhas.forEach((l, j) => [...l].forEach((ch, i) => { if (P[ch]) { x.fillStyle = `rgb(${P[ch]})`; x.fillRect(ox + i, oy + j, 1, 1); } }));
+  const frente = [
+    'HhHHhHHH',
+    'HHkHHHkH',
+    'SBBSSBBS',
+    oculos ? 'GWIggIWG' : 'SWISSIWS',
+    oculos ? 'SGGSSGGS' : 'SSSSSSSS',
+    'SSssdsSS',
+    bigode ? 'sRRRRRRs' : 'sssLLsss',
+    'dssssssd'];
+  if (bigode) frente[6] = 'sRRLLRRs';
+  if (barba) { frente[5] = 'RSssdsSR'; frente[6] = bigode ? 'RRRLLRRR' : 'RssLLssR'; frente[7] = 'RRRRRRRR'; }
+  pinta(8, 8, frente);
+  const ladoD = ['HHhHHHHH', 'HkHHHhHH', 'FFfFFfSS', oculos ? 'FfFddGGG' : 'FfFddSSS', 'fFFndsSS', 'ssdsdsss', 'ssssssss', 'dddddddd'];
+  const ladoE = ['HHHHHhHH', 'HHhHHHkH', 'SSfFFfFF', oculos ? 'GGGddFfF' : 'SSSddFfF', 'SSsdnFFf', 'sssdsdss', 'ssssssss', 'dddddddd'];
+  if (barba) { ladoD[5] = 'ssdsdsRR'; ladoD[6] = 'ssssRRRR'; ladoD[7] = 'ddddRRRR'; ladoE[5] = 'RRsdsdss'; ladoE[6] = 'RRRRssss'; ladoE[7] = 'RRRRdddd'; }
+  pinta(0, 8, ladoD); pinta(16, 8, ladoE);
+  pinta(24, 8, ['HHhHHHhH', 'HkHHhHHH', 'HHHkHHHH', 'HhHHHHkH', 'FfFFfFFf', 'ssssssss', 'ssssssss', 'dddddddd']);
+  pinta(8, 0, ['HhHkHHhH', 'hHHHhHkH', 'HkHhHHHh', 'HHhHkHhH', 'kHHhHHHk', 'HhHHHkHh', 'HHkHhHHH', 'hHHHHhkH']);
+  pinta(16, 0, barba ? Array(8).fill('RRRRRRRR') : Array(8).fill('dddddddd'));
+  return cv;
+}
+function previa() {
+  const cab = montarCabeca();
+  // mostra já com a cor de cabelo escolhida (o Ateliê faz a mesma troca)
+  const c = hex(C.cabelo), pal = [[CAB.m, c], [CAB.l, k(c, 1.3)], [CAB.d, k(c, .65)], [CAB.F, mix(c, k(hex(C.pele), .9), .5)], [CAB.f, mix(c, k(hex(C.pele), .9), .7)]];
+  const x = cab.getContext('2d'), img = x.getImageData(0, 0, 64, 16);
+  for (let i = 0; i < img.data.length; i += 4) for (const [de, para] of pal) if (img.data[i] === de[0] && img.data[i + 1] === de[1] && img.data[i + 2] === de[2]) { img.data[i] = para[0]; img.data[i + 1] = para[1]; img.data[i + 2] = para[2]; }
+  x.putImageData(img, 0, 0);
+  for (const [id, sx, sy] of [['frente', 8, 8], ['lado', 0, 8], ['nuca', 24, 8]]) { const c2 = $(id).getContext('2d'); c2.clearRect(0, 0, 8, 8); c2.drawImage(cab, sx, sy, 8, 8, 0, 0, 8, 8); }
+}
+
+// ── amostras de cor ─────────────────────────────────────────────────────────
+function controles() {
+  $('amostras').replaceChildren(...ITENS.map(([id, nome]) => {
+    const l = document.createElement('label'); l.className = 'am';
+    const i = document.createElement('input'); i.type = 'color'; i.id = 'c-' + id; i.value = C[id]; i.oninput = () => { C[id] = i.value; previa(); desenharFoto(); };
+    l.append(i, nome); return l; }));
+  $('estilos').replaceChildren(...ESTILOS.map(([id, nome]) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = nome; b.dataset.id = id;
+    b.onclick = () => { estilo = id; sync(); }; return b; }));
+}
+function sync() {
+  $('estilos').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === estilo));
+  $('t-oculos').setAttribute('aria-pressed', oculos); $('t-barba').setAttribute('aria-pressed', barba); $('t-bigode').setAttribute('aria-pressed', bigode);
+  for (const [id] of ITENS) $('c-' + id).value = C[id];
+  previa();
+}
+$('t-oculos').onclick = () => { oculos = !oculos; sync(); };
+$('t-barba').onclick = () => { barba = !barba; sync(); };
+$('t-bigode').onclick = () => { bigode = !bigode; sync(); };
+
+// ── foto e reconhecimento ───────────────────────────────────────────────────
+let rastreador = null, fotoImg = null;
+async function carregarRastreador() {
+  if (rastreador) return rastreador;
+  const { FaceLandmarker, FilesetResolver } = await import(MP + '/vision_bundle.mjs');
+  const fs = await FilesetResolver.forVisionTasks(MP + '/wasm');
+  const op = d => ({ baseOptions: { modelAssetPath: MODELO, delegate: d }, runningMode: 'IMAGE', numFaces: 1, outputFaceBlendshapes: false });
+  try { rastreador = await FaceLandmarker.createFromOptions(fs, op('GPU')); } catch (e) { rastreador = await FaceLandmarker.createFromOptions(fs, op('CPU')); }
+  return rastreador;
+}
+const tela = $('tela'), tctx = tela.getContext('2d', { willReadFrequently: true });
+function amostra(x, y, r) { // mediana de um quadradinho da foto
+  x = Math.round(x); y = Math.round(y); const x0 = Math.max(0, x - r), y0 = Math.max(0, y - r), w = Math.min(tela.width - x0, r * 2 + 1), h = Math.min(tela.height - y0, r * 2 + 1);
+  if (w <= 0 || h <= 0) return null;
+  const d = tctx.getImageData(x0, y0, w, h).data, cs = [[], [], []];
+  for (let i = 0; i < d.length; i += 4) { cs[0].push(d[i]); cs[1].push(d[i + 1]); cs[2].push(d[i + 2]); }
+  return cs.map(a => a.sort((p, q) => p - q)[a.length >> 1]);
+}
+const media = cs => { const v = cs.filter(Boolean); return v.length ? [0, 1, 2].map(j => v.reduce((s, c) => s + c[j], 0) / v.length) : null; };
+let marcas = [];
+function desenharFoto() {
+  if (!fotoImg) return;
+  tctx.drawImage(fotoImg, 0, 0, tela.width, tela.height);
+  const r = Math.max(5, tela.width / 90);
+  for (const [x, y, chave] of marcas) {
+    tctx.beginPath(); tctx.arc(x, y, r, 0, Math.PI * 2); tctx.fillStyle = C[chave]; tctx.fill();
+    tctx.lineWidth = Math.max(2, r / 3); tctx.strokeStyle = '#f4c430'; tctx.stroke(); }
+}
+async function abrirFoto(file) {
+  if (!file) return;
+  $('msg').textContent = 'Procurando o rosto na foto...';
+  try {
+    fotoImg = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(file));
+    const esc = Math.min(1, 1100 / Math.max(fotoImg.width, fotoImg.height));
+    tela.width = Math.round(fotoImg.width * esc); tela.height = Math.round(fotoImg.height * esc);
+    tctx.drawImage(fotoImg, 0, 0, tela.width, tela.height);
+    $('vazio').hidden = true; tela.hidden = false;
+    const fl = await carregarRastreador();
+    const res = fl.detect(tela);
+    if (!res.faceLandmarks?.length) { $('msg').textContent = 'Não achei um rosto nessa foto. Tente uma foto de frente, com mais luz e o rosto maior.'; mostrarTroca(); return; }
+    const lm = res.faceLandmarks[0].map(p => [p.x * tela.width, p.y * tela.height]);
+    const testa = lm[10], queixo = lm[152], alt = Math.hypot(testa[0] - queixo[0], testa[1] - queixo[1]);
+    const up = [(testa[0] - queixo[0]) / alt, (testa[1] - queixo[1]) / alt];
+    const desloca = (p, f) => [p[0] + up[0] * alt * f, p[1] + up[1] * alt * f];
+    const r = Math.max(2, Math.round(alt / 45));
+    const pontosPele = [lm[50], lm[280], lm[151]], pontosCab = [desloca(testa, .16), desloca(lm[103], .12), desloca(lm[332], .12)];
+    const pontosSob = [lm[105], lm[334]], pontosOlho = [lm[468], lm[473]].filter(Boolean), pontosBoca = [lm[17], lm[0]];
+    const pontoRoupa = desloca(queixo, -.62), pontosQueixo = [desloca(queixo, .07), lm[176], lm[400]], pontosBigode = [lm[164], desloca(lm[0], .04)];
+    const pele = media(pontosPele.map(p => amostra(p[0], p[1], r * 2)));
+    C.pele = toHex(pele);
+    C.cabelo = toHex(media(pontosCab.map(p => amostra(p[0], p[1], r * 2))) || [26, 20, 18]);
+    const sob = [70, 63, 105, 66, 300, 293, 334, 296].map(i => amostra(lm[i][0], lm[i][1], Math.max(1, r >> 1))).filter(Boolean).sort((a, b) => lum(a) - lum(b));
+    C.sobrancelha = toHex(media(sob.slice(0, 3)));   // os pontos mais escuros da sobrancelha
+    if (pontosOlho.length) C.olhos = toHex(k(media(pontosOlho.map(p => amostra(p[0], p[1], Math.max(1, r >> 1)))), .9));
+    C.boca = toHex(media(pontosBoca.map(p => amostra(p[0], p[1], r))));
+    const roupa = pontoRoupa[1] < tela.height - 4 ? amostra(pontoRoupa[0], pontoRoupa[1], r * 3) : null; if (roupa) C.roupa = toHex(roupa);
+    const queixoCor = media(pontosQueixo.map(p => amostra(p[0], p[1], r)));
+    barba = lum(queixoCor) < lum(pele) * .55;
+    bigode = lum(media(pontosBigode.map(p => amostra(p[0], p[1], r)))) < lum(pele) * .55;
+    marcas = [...pontosPele.map(p => [...p, 'pele']), ...pontosCab.map(p => [...p, 'cabelo']), ...pontosSob.map(p => [...p, 'sobrancelha']), ...pontosOlho.map(p => [...p, 'olhos']), ...pontosBoca.map(p => [...p, 'boca'])];
+    if (roupa) marcas.push([...pontoRoupa, 'roupa']);
+    temFoto = true; $('levar').disabled = false; desenharFoto(); sync();
+    $('previa-nota').textContent = 'Os pontos amarelos na foto mostram de onde cada cor saiu.';
+    $('msg').textContent = 'Pronto. Confira as cores, escolha o cabelo e leve para o Ateliê.' + (barba ? ' Achei barba; desligue se não tiver.' : '');
+    mostrarTroca();
+  } catch (e) { $('msg').textContent = 'Não consegui ler essa foto. Confira a internet (na primeira vez ele baixa o reconhecimento de rosto) e tente outra imagem.'; }
+}
+function mostrarTroca() {
+  if ($('troca')) return;
+  const l = document.createElement('label'); l.className = 'btn sec'; l.id = 'troca'; l.style.alignSelf = 'flex-start';
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.onchange = e => { abrirFoto(e.target.files[0]); e.target.value = ''; };
+  l.append(i, 'Trocar foto'); $('msg').after(l);
+}
+$('arquivo').onchange = e => { abrirFoto(e.target.files[0]); e.target.value = ''; };
+$('tirar').onchange = e => { abrirFoto(e.target.files[0]); e.target.value = ''; };
+
+// ── levar para o Ateliê ─────────────────────────────────────────────────────
+$('levar').onclick = () => {
+  const cab = montarCabeca();
+  try {
+    localStorage.setItem('atelie-cabeca', cab.toDataURL('image/png'));
+    let g = null; try { g = JSON.parse(localStorage.getItem('atelie-skin-v2') || 'null'); } catch (e) {}
+    const S = { cabelo: estilo, oculos: 'grau', hat: 'nenhum', top: 'camiseta', bottom: 'jeans', shoes: 'tenis', acc: [],
+      cor: { cabelo: C.cabelo, hat: null, top: C.roupa, bottom: '#3e5c8a', shoes: '#ececE8' } };
+    localStorage.setItem('atelie-skin-v2', JSON.stringify({ S, tinta: [], recentes: g?.recentes || [], cor: g?.cor || [196, 32, 42], tomPele: C.pele, rosto: 'foto' }));
+    location.href = '../';
+  } catch (e) { $('msg').textContent = 'Não consegui guardar o rosto neste navegador (o modo anônimo bloqueia). Abra fora do modo anônimo e tente de novo.'; }
+};
+
+controles(); sync();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(() => {});
+</script>
+</body>
+</html>
